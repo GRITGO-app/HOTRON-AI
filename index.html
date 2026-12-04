@@ -260,13 +260,13 @@
 
   /* settings sheet */
   .sheet-overlay { align-items:flex-end; }
-  .sheet { width:100%; max-width:560px; height:92dvh; background:var(--bg2); border:1px solid var(--border); border-radius:28px 28px 0 0; display:flex; flex-direction:column; transform:translateY(100%); transition:transform .3s cubic-bezier(.2,.9,.3,1); overflow:hidden; }
+  .sheet { width:100%; max-width:none; height:100dvh; background:var(--bg2); border:none; border-radius:0; display:flex; flex-direction:column; transform:translateY(100%); transition:transform .3s cubic-bezier(.2,.9,.3,1); overflow:hidden; }
   .sheet-overlay.show .sheet { transform:none; }
-  @media (min-width:640px) { .sheet-overlay { align-items:center; } .sheet { height:min(86dvh,780px); border-radius:28px; transform:translateY(20px) scale(.97); } }
-  .sheet-head { display:flex; align-items:center; justify-content:space-between; padding:16px 18px; border-bottom:1px solid var(--border); }
+  @media (min-width:640px) { .sheet-overlay { align-items:center; } .sheet { max-width:560px; border:1px solid var(--border); height:min(86dvh,780px); border-radius:28px; transform:translateY(20px) scale(.97); } }
+  .sheet-head { display:flex; align-items:center; justify-content:space-between; padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 14px; border-bottom:1px solid var(--border); }
   .sheet-head h3 { font-size:18px; font-weight:600; }
   .sheet-head .act { background:var(--surface); }
-  .sheet-body { flex:1; overflow-y:auto; padding:6px 16px 30px; }
+  .sheet-body { flex:1; overflow-y:auto; padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 30px); }
   .set-sec { margin-top:18px; }
   .set-title { display:flex; align-items:center; gap:8px; font-size:12px; text-transform:uppercase; letter-spacing:.9px; color:var(--accent); font-weight:700; margin:0 4px 10px; }
   .set-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; overflow:hidden; }
@@ -305,7 +305,7 @@
   .set-action.danger { color:var(--danger); }
   .set-action.danger svg { color:var(--danger); }
   .about { text-align:center; color:var(--faint); font-size:12px; padding:18px 10px 4px; line-height:1.7; }
-  .about svg { width:30px; height:43px; color:var(--text); margin-bottom:6px; }
+  .about svg { width:34px; height:49px; color:var(--text); margin-bottom:8px; }
 
   .toast { position:fixed; left:50%; bottom:90px; transform:translate(-50%,20px); background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:11px 18px 11px 14px; border-radius:50px; font-size:13px; z-index:3000; opacity:0; transition:.25s; pointer-events:none; max-width:90vw; display:flex; align-items:center; gap:9px; box-shadow:0 10px 30px rgba(0,0,0,.4); }
   .toast.show { opacity:1; transform:translate(-50%,0); }
@@ -354,6 +354,46 @@
   .v-btn svg { width:26px; height:26px; }
   .v-btn.off { background:var(--danger-soft); color:var(--danger); border-color:var(--danger); }
   .v-btn.end { background:var(--danger); border-color:var(--danger); color:#fff; }
+
+  .mem-list { display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; }
+  .mem-item { display:flex; align-items:flex-start; gap:10px; background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:8px 8px 8px 14px; font-size:13.5px; line-height:1.45; }
+  .mem-item span { flex:1; padding-top:4px; }
+  .mem-item .act { width:30px; height:30px; flex-shrink:0; }
+  .mem-item .act svg { width:14px; height:14px; }
+  .mem-empty { color:var(--faint); font-size:13px; text-align:center; padding:14px 6px; line-height:1.5; }
+
+  #pickerOverlay { z-index:1700; }
+  .picker-overlay { align-items:flex-end; }
+  .picker { width:100%; max-width:520px; max-height:88dvh; border-radius:28px 28px 0 0; border-bottom:none; transform:translateY(100%); transition:transform .3s cubic-bezier(.2,.9,.3,1); }
+  @media (min-width:640px) { .picker-overlay { align-items:center; } .picker { border-radius:28px; border-bottom:1px solid var(--border); max-height:80dvh; transform:translateY(20px) scale(.97); } }
+  .picker-grab { width:42px; height:5px; border-radius:5px; background:var(--surface3); margin:10px auto 0; flex-shrink:0; }
+  .picker-head { padding:14px 20px 10px; }
+  .picker-count { font-size:12px; color:var(--faint); font-weight:400; background:var(--surface); border:1px solid var(--border); border-radius:50px; padding:2px 9px; }
+  .picker-pop { display:flex; gap:8px; overflow-x:auto; padding:12px 0 4px; scrollbar-width:none; }
+  .picker-pop::-webkit-scrollbar { display:none; }
+  .pop-chip { display:flex; align-items:center; gap:7px; flex-shrink:0; background:var(--surface); border:1px solid var(--border); border-radius:50px; padding:6px 13px 6px 8px; font-size:13px; color:var(--text); cursor:pointer; transition:.12s; }
+  .pop-chip:hover { border-color:var(--accent); background:var(--accent-soft); }
+  .pop-chip .pf { font-size:18px; }
+  .picker-list { padding:0 12px 8px; gap:2px; }
+  .picker-letter { position:sticky; top:0; background:var(--bg2); color:var(--accent); font-size:12px; font-weight:700; letter-spacing:1.2px; padding:12px 12px 5px; z-index:1; }
+  .picker-item { padding:8px 12px; gap:13px; border-radius:16px; }
+  .pi-flag { width:42px; height:42px; border-radius:50%; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:23px; flex-shrink:0; }
+  .pi-flag svg { width:20px; height:20px; color:var(--accent); }
+  .pi-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .pi-name { font-size:15px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pi-sub { font-size:12px; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pi-check { color:var(--accent); display:flex; }
+  .pi-check svg { width:20px; height:20px; stroke-width:3; }
+  .picker-item.selected .pi-flag { background:var(--accent-soft); }
+  .picker-foot { padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 16px); }
+  .pick-btn { display:flex; align-items:center; gap:10px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:14px; padding:9px 12px; font-size:14px; cursor:pointer; min-width:150px; max-width:58%; transition:.12s; }
+  .pick-btn:hover { border-color:var(--accent); }
+  .pick-btn .pbf { font-size:20px; line-height:1; display:flex; }
+  .pick-btn .pbf svg { width:18px; height:18px; color:var(--accent); }
+  .pick-btn .pbt { flex:1; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pick-btn svg.chev { width:16px; height:16px; color:var(--faint); }
+  .vsel { display:flex; align-items:center; gap:8px; cursor:pointer; }
+  .vsel .pbf { font-size:17px; line-height:1; display:flex; }
 </style>
 </head>
 <body>
@@ -465,10 +505,10 @@
     <div class="ex-label">File name</div>
     <input type="text" id="exName" autocomplete="off">
     <div class="ex-stack">
-      <button class="modal-btn primary" id="exDownload"></button>
+      <button class="modal-btn primary" id="exShare"></button>
       <div class="ex-row">
         <button class="modal-btn" id="exCopy"></button>
-        <button class="modal-btn" id="exShare"></button>
+        <button class="modal-btn" id="exDownload"></button>
       </div>
       <button class="modal-btn" id="exCancel">Cancel</button>
     </div>
@@ -476,13 +516,15 @@
   </div>
 </div>
 
-<!-- Country picker -->
-<div class="modal-overlay" id="pickerOverlay">
+<!-- Picker (countries and languages) -->
+<div class="modal-overlay picker-overlay" id="pickerOverlay">
   <div class="picker">
+    <div class="picker-grab"></div>
     <div class="picker-head">
       <h3 id="pickerTitle"></h3>
-      <p>Choose a country. The reply text will be translated into that country's language. Code blocks stay unchanged.</p>
+      <p id="pickerSub"></p>
       <div class="search-box" id="pickerSearchBox"></div>
+      <div class="picker-pop" id="pickerPop"></div>
     </div>
     <div class="picker-list" id="pickerList"></div>
     <div class="picker-foot">
@@ -511,7 +553,7 @@
 <div class="voice-overlay" id="voiceOverlay" data-state="idle">
   <div class="voice-top">
     <div class="voice-brand"><svg><use href="#zlogo"/></svg><span>HOTRON Voice</span></div>
-    <select class="vsel" id="voiceLangSel"></select>
+    <button class="vsel" id="voiceLangBtn" data-pk="voiceLang"></button>
   </div>
   <div class="voice-stage">
     <div class="orb-wrap" id="orbWrap">
@@ -534,16 +576,15 @@
      CONFIG
      Put your Gemini API key in  Settings > AI  (saved only on this device).
      ============================================================ */
-  const GEMINI_API_KEY = "AQ.Ab8RN6KgsI_KOUxpx_jr_LTRSaExwlOD7cW6fFvMwQ3JBk1cFA";
+  const GEMINI_API_KEY = "AQ.Ab8RN6L8zHRss6F_OZQU_kWPnhcYG4zfG4K_xYcgxAlC0fvrag";
   const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
   const BASE_SYSTEM = `
 You are Vexa, part of HOTRON v1.0
 When speaking in Bengali or any language, ALWAYS write your name in English as "Vexa" and version as "v1.0" or "HOTRON". Never write "Vivexa" or Bengali version spellings.
 When the user tells their name to you, always remember their name. Use their name in some replies, not all replies.
-Use appropriate emojis naturally throughout your replies. Keep replies clear and concise unless a detailed answer is requested.
 When you write code, ALWAYS put it inside a fenced markdown code block with the language name (for example \`\`\`html), and keep explanations outside the code block.
-Don't say " im part of HOTRON v1.0" in every first conversation.
+Don't say "part of HOTRON v1.0" in every first conversation.
 `.trim();
 
   /* ============================================================
@@ -554,9 +595,9 @@ Don't say " im part of HOTRON v1.0" in every first conversation.
   const mix = (a, b, t) => { const A = hex2rgb(a), B = hex2rgb(b); return rgb2hex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t); };
   const lum = (h) => { const [r, g, b] = hex2rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
 
-  const THEMES = `HOTRON|#0d1220|#2563eb
+  const THEMES = `AMOLED|#0d1220|#2563eb
 Midnight|#0a0a12|#6366f1
-AMOLED|#000000|#3b82f6
+DEFUALT|#000000|#3b82f6
 Ocean|#0a1722|#06b6d4
 Forest|#0c1712|#22c55e
 Sunset|#1a1012|#f97316
@@ -614,7 +655,7 @@ Orchid|#170f1c|#da70d6`.split('\n').map(l => l.split('|'));
   /* ============================================================
      SETTINGS
      ============================================================ */
-  const DEFAULTS = { theme: 'HOTRON', mode: 'dark', fontSize: 15, enterSend: true, showChips: true, haptics: true, voiceLang: 'en-US', userName: '', customInstr: '', apiKey: '', model: '' };
+  const DEFAULTS = { theme: 'AMOLED', mode: 'dark', fontSize: 15, enterSend: true, showChips: true, haptics: true, startNew: true, voiceLang: 'en-US', voiceRate: 1, userName: '', customInstr: '', style: 'balanced', tone: 'friendly', replyLang: 'auto', emojis: true, memory: true, apiKey: '', model: '' };
   let settings = { ...DEFAULTS };
   try { settings = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('hotron_settings') || '{}') }; } catch (e) {}
   function saveSettings() { try { localStorage.setItem('hotron_settings', JSON.stringify(settings)); } catch (e) {} }
@@ -862,6 +903,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
      ============================================================ */
   icons.wave = ic('<line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="16" y1="7" x2="16" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/>');
   icons.micOff = ic('<line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V5a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="22"/>');
+  icons.chev = ic('<polyline points="9 18 15 12 9 6"/>').replace('class="i"', 'class="i chev"');
   const $ = (id) => document.getElementById(id);
   let chats = [], activeChatId = null, pendingAttach = null;
   let isGenerating = false, abortCtrl = null, online = navigator.onLine;
@@ -891,8 +933,8 @@ BN|Brunei|Malay`.split('\n').map(l => {
   $('exIcon').innerHTML = icons.download;
   $('exDownload').innerHTML = icons.download + '<span>Download</span>';
   $('exCopy').innerHTML = icons.copy + '<span>Copy</span>';
-  $('exShare').innerHTML = icons.share + '<span>Share</span>';
-  $('exNote').innerHTML = icons.info + '<span>Your browser may ask you to confirm the download. Tap Yes to save the file.</span>';
+  $('exShare').innerHTML = icons.share + '<span>Share or save</span>';
+  $('exNote').innerHTML = icons.info + '<span>Share or save gives a clean file with the right name. Download may show a system confirmation box that this app cannot restyle.</span>';
   const chatSearch = $('chatSearch');
 
   /* ============================================================
@@ -1055,22 +1097,47 @@ BN|Brunei|Malay`.split('\n').map(l => {
   /* ============================================================
      COUNTRY PICKER
      ============================================================ */
-  function openCountryPicker(currentCode) {
+  function openPicker(o) {
     return new Promise((resolve) => {
-      const ov = $('pickerOverlay'), list = $('pickerList'), search = $('pickerSearch');
+      const ov = $('pickerOverlay'), list = $('pickerList'), search = $('pickerSearch'), pop = $('pickerPop');
       const origBtn = $('pickerOriginal'), cancelBtn = $('pickerCancel');
-      search.value = '';
-      origBtn.style.display = currentCode ? 'flex' : 'none';
+      const t = $('pickerTitle'); t.innerHTML = (o.icon || icons.globe) + '<span></span>';
+      t.querySelector('span').textContent = o.title;
+      if (o.count) t.insertAdjacentHTML('beforeend', `<small class="picker-count">${o.count}</small>`);
+      $('pickerSub').textContent = o.sub || ''; $('pickerSub').style.display = o.sub ? 'block' : 'none';
+      search.value = ''; search.placeholder = o.items.length > 30 ? 'Search country or language...' : 'Search...';
+      $('pickerSearchBox').style.display = o.items.length > 8 ? 'flex' : 'none';
+      origBtn.style.display = o.resetLabel ? 'flex' : 'none'; origBtn.textContent = o.resetLabel || '';
+      const flagHtml = (it) => it.icon ? it.icon : (it.flag || '');
+      pop.innerHTML = '';
+      (o.popular || []).forEach(v => {
+        const it = o.items.find(i => i.value === v); if (!it) return;
+        const b = document.createElement('button'); b.className = 'pop-chip';
+        b.innerHTML = `<span class="pf">${flagHtml(it)}</span><span></span>`;
+        b.lastChild.textContent = it.label;
+        b.addEventListener('click', () => close(it.value, false));
+        pop.appendChild(b);
+      });
       function draw() {
         const q = search.value.trim().toLowerCase();
+        pop.style.display = (!q && pop.children.length) ? 'flex' : 'none';
         list.innerHTML = '';
-        const items = COUNTRIES.filter(c => !q || c.name.toLowerCase().includes(q) || c.lang.toLowerCase().includes(q));
-        if (!items.length) { list.innerHTML = '<div class="picker-empty">No country found</div>'; return; }
-        items.forEach(c => {
+        let items = o.items.filter(i => !q || i.label.toLowerCase().includes(q) || (i.sub || '').toLowerCase().includes(q));
+        if (!items.length) { list.innerHTML = '<div class="picker-empty">Nothing found</div>'; return; }
+        const grouped = o.groups && !q;
+        if (grouped) items = [...items].sort((a, b) => a.label.localeCompare(b.label));
+        let last = '';
+        items.forEach(it => {
+          if (grouped) {
+            const L = it.label[0].toUpperCase();
+            if (L !== last) { last = L; const h = document.createElement('div'); h.className = 'picker-letter'; h.textContent = L; list.appendChild(h); }
+          }
           const b = document.createElement('button');
-          b.className = 'picker-item' + (c.code === currentCode ? ' selected' : '');
-          b.innerHTML = `<span class="pf">${c.flag}</span><span class="pn">${c.name}</span><span class="pl">${c.lang}</span>`;
-          b.addEventListener('click', () => close(c, false));
+          b.className = 'picker-item' + (it.value === o.current ? ' selected' : '');
+          b.innerHTML = `<span class="pi-flag">${flagHtml(it)}</span><span class="pi-main"><span class="pi-name"></span><span class="pi-sub"></span></span>` + (it.value === o.current ? `<span class="pi-check">${icons.check}</span>` : '');
+          b.querySelector('.pi-name').textContent = it.label;
+          const sub = b.querySelector('.pi-sub'); if (it.sub) sub.textContent = it.sub; else sub.remove();
+          b.addEventListener('click', () => close(it.value, false));
           list.appendChild(b);
         });
       }
@@ -1085,16 +1152,29 @@ BN|Brunei|Malay`.split('\n').map(l => {
         if (!fromBack && layer) removeLayer(layer);
         resolve(r);
       };
-      const onOrig = () => close('original', false);
+      const onOrig = () => close('__reset', false);
       const onCancel = () => close(null, false);
       const onOv = (e) => { if (e.target === ov) close(null, false); };
       search.addEventListener('input', draw);
       origBtn.addEventListener('click', onOrig);
       cancelBtn.addEventListener('click', onCancel);
       ov.addEventListener('click', onOv);
-      draw(); ov.classList.add('show'); list.scrollTop = 0;
+      draw(); ov.classList.add('show');
+      setTimeout(() => { const sel = list.querySelector('.selected'); if (sel) sel.scrollIntoView({ block: 'center' }); else list.scrollTop = 0; }, 60);
       layer = pushLayer((fb) => close(null, fb));
     });
+  }
+  async function openCountryPicker(currentCode) {
+    const v = await openPicker({
+      title: 'Translate reply', icon: icons.globe, count: COUNTRIES.length, groups: true,
+      sub: "Choose a country. The reply text will be translated into that country's language. Code blocks stay unchanged.",
+      items: COUNTRIES.map(c => ({ value: c.code, label: c.name, sub: c.lang, flag: c.flag })),
+      popular: ['BD', 'IN', 'US', 'GB', 'SA', 'PK', 'ES', 'FR', 'DE', 'JP', 'CN', 'RU'],
+      current: currentCode, resetLabel: currentCode ? 'Show original' : null
+    });
+    if (v === null) return null;
+    if (v === '__reset') return 'original';
+    return COUNTRIES.find(c => c.code === v);
   }
 
   /* ============================================================
@@ -1121,16 +1201,23 @@ BN|Brunei|Malay`.split('\n').map(l => {
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   const fmtSize = (n) => n < 1024 ? n + ' B' : (n / 1024).toFixed(1) + ' KB';
+  function buildAny(src, fmt) {
+    if (!src.all) return buildExport(src, fmt);
+    const parts = chats.filter(c => c.messages.length).map(c => buildExport(c, fmt));
+    if (fmt === 'json') return '[' + parts.join(',') + ']';
+    return parts.join('\n\n' + '-'.repeat(30) + '\n\n');
+  }
   function openExport(chat) {
     const ov = $('exportOverlay'), nameEl = $('exName');
     let fmt = 'txt';
-    const safe = (chat.title.replace(/[^\w\- ]+/g, '').trim() || 'chat').slice(0, 40);
-    nameEl.value = safe;
+    nameEl.value = chat.all ? 'hotron-chats' : (chat.title.replace(/[^\w\- ]+/g, '').trim() || 'chat').slice(0, 40);
     $('exChip').innerHTML = icons.chat + '<span></span>';
     $('exChip').querySelector('span').textContent = chat.title;
-    $('exShare').style.display = navigator.share ? 'flex' : 'none';
+    const canShare = !!navigator.share;
+    $('exShare').style.display = canShare ? 'flex' : 'none';
+    $('exDownload').classList.toggle('primary', !canShare);
     function draw() {
-      const data = buildExport(chat, fmt);
+      const data = buildAny(chat, fmt);
       const n = chat.messages.filter(m => !m.error).length;
       $('exInfo').textContent = `${n} message${n === 1 ? '' : 's'} · ${fmtSize(new Blob([data]).size)}`;
       const row = $('fmtRow'); row.innerHTML = '';
@@ -1151,10 +1238,10 @@ BN|Brunei|Malay`.split('\n').map(l => {
       $('exDownload').onclick = $('exCopy').onclick = $('exShare').onclick = $('exCancel').onclick = ov.onclick = null;
       if (!fromBack && layer) removeLayer(layer);
     };
-    $('exDownload').onclick = () => { downloadBlob(fileName(), buildExport(chat, fmt), cur().mime); toast('Export started', 'ok'); close(false); };
-    $('exCopy').onclick = async () => { const ok = await copyText(buildExport(chat, fmt)); toast(ok ? 'Chat copied' : 'Could not copy', ok ? 'ok' : 'err'); };
+    $('exDownload').onclick = () => { downloadBlob(fileName(), buildAny(chat, fmt), cur().mime); close(false); };
+    $('exCopy').onclick = async () => { const ok = await copyText(buildAny(chat, fmt)); toast(ok ? 'Copied to clipboard' : 'Could not copy', ok ? 'ok' : 'err'); };
     $('exShare').onclick = async () => {
-      const data = buildExport(chat, fmt);
+      const data = buildAny(chat, fmt);
       try {
         const file = new File([data], fileName(), { type: cur().mime });
         if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: chat.title });
@@ -1183,9 +1270,16 @@ BN|Brunei|Malay`.split('\n').map(l => {
       if (m.pending) { delete m.pending; if (!m.text) { m.text = 'Interrupted.'; m.error = true; } }
       delete m.translating;
     }));
-    const empty = chats.find(c => c.messages.length === 0);
-    if (empty) { chats = [empty, ...chats.filter(c => c !== empty)]; activeChatId = empty.id; saveState(); }
-    else createNewChat();
+    if (settings.startNew) {
+      const empty = chats.find(c => c.messages.length === 0);
+      if (empty) { chats = [empty, ...chats.filter(c => c !== empty)]; activeChatId = empty.id; saveState(); }
+      else createNewChat();
+    } else {
+      const savedActive = localStorage.getItem('gemini_active_chat');
+      if (savedActive && chats.some(c => c.id === savedActive)) activeChatId = savedActive;
+      else if (chats.length) activeChatId = chats[0].id;
+      else createNewChat();
+    }
     renderChatList(); renderMessages({ bottom: true });
   }
 
@@ -1509,7 +1603,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
     if (!window.speechSynthesis) return;
     if (speakingMsg === msg) { stopSpeaking(); renderMessages(); return; }
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(plainOf(msg));
+    const u = new SpeechSynthesisUtterance(plainOf(msg)); u.rate = settings.voiceRate || 1;
     speakingMsg = msg;
     u.onend = u.onerror = () => { if (speakingMsg === msg) { speakingMsg = null; renderMessages(); } };
     speechSynthesis.speak(u); renderMessages();
@@ -1587,7 +1681,10 @@ BN|Brunei|Malay`.split('\n').map(l => {
     if (file.type.startsWith('image/')) {
       reader.onload = () => { pendingAttach = { kind: 'image', name: file.name, mime: file.type, dataUrl: reader.result }; renderPreview(); };
       reader.readAsDataURL(file);
-  } else if (!forceImage && (file.type.startsWith('text/') || file.type === 'application/json' || TEXT_EXT.test(file.name))) {
+    } else if (!forceImage && file.type === 'application/pdf') {
+      reader.onload = () => { pendingAttach = { kind: 'file', name: file.name, mime: 'application/pdf', dataUrl: reader.result }; renderPreview(); };
+      reader.readAsDataURL(file);
+    } else if (!forceImage && (file.type.startsWith('text/') || file.type === 'application/json' || TEXT_EXT.test(file.name))) {
       reader.onload = () => { pendingAttach = { kind: 'file', name: file.name, mime: file.type || 'text/plain', text: String(reader.result).slice(0, 120000) }; renderPreview(); };
       reader.readAsText(file);
     } else toast('This file type is not supported', 'err');
@@ -1673,6 +1770,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
     delete am.pending; abortCtrl = null;
     setGenerating(false);
     saveState(); renderChatList(); renderMessages(); vib(8);
+    if (!am.error) { const lu = [...history].reverse().find(m => m.role === 'user'); if (lu && lu.text) updateMemory(lu.text, am.text); }
     return am;
   }
 
@@ -1732,23 +1830,80 @@ BN|Brunei|Malay`.split('\n').map(l => {
   /* ============================================================
      GEMINI STREAMING
      ============================================================ */
+  /* ============================================================
+     LONG-TERM MEMORY
+     ============================================================ */
+  let memory = [];
+  try { memory = JSON.parse(localStorage.getItem('hotron_memory') || '[]'); if (!Array.isArray(memory)) memory = []; } catch (e) { memory = []; }
+  function saveMemory() { try { localStorage.setItem('hotron_memory', JSON.stringify(memory)); } catch (e) {} }
+  let memBusy = false, memPending = null;
+  async function updateMemory(userText, assistantText) {
+    const t = (userText || '').trim();
+    if (!settings.memory || !getKey() || !navigator.onLine || t.length < 6) return;
+    if (memBusy) { memPending = [userText, assistantText]; return; }
+    memBusy = true;
+    try {
+      const prompt = [
+        'You maintain a long-term memory about the user for a chat assistant.',
+        'Current memory (JSON array of short facts): ' + JSON.stringify(memory),
+        'Assistant reply (context only): ' + JSON.stringify((assistantText || '').slice(0, 300)),
+        'User message: ' + JSON.stringify(t.slice(0, 1500)),
+        '',
+        'Update the memory. Add NEW durable facts about the user (name, location, language, job, studies, interests, preferences, goals, projects, people in their life, important dates, how they like answers). Update facts that changed. Remove facts the user asked to forget or that are now false.',
+        'Rules: each fact is one short English sentence in third person, for example: User\'s name is Rahim. Never store passwords, API keys, card or ID numbers, or temporary things like one-off questions or a passing mood. Max 60 facts.',
+        'If nothing should change, return the current array unchanged. Return ONLY a JSON array of strings.'
+      ].join('\n');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${getModel()}:generateContent?key=${getKey()}`;
+      const res = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 1500 } })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        let raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        raw = raw.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+        let arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          arr = [...new Set(arr.map(x => String(x).trim().slice(0, 180)).filter(Boolean))].slice(0, 80);
+          const forget = /forget|remove|delete|erase|clear|ভুলে|মুছ|ডিলিট/i.test(t);
+          if (!(arr.length < memory.length - 2 && !forget) && JSON.stringify(arr) !== JSON.stringify(memory)) {
+            memory = arr; saveMemory(); refreshMemUI(); toast('Memory updated', 'info');
+          }
+        }
+      }
+    } catch (e) { /* silent */ }
+    memBusy = false;
+    if (memPending) { const [a, b] = memPending; memPending = null; updateMemory(a, b); }
+  }
+
+  const TONES = { friendly: 'Tone: warm and friendly.', professional: 'Tone: professional and polite.', casual: 'Tone: casual and relaxed, like a close friend.' };
+  const STYLES = { short: 'Keep replies very short and to the point.', balanced: 'Keep replies clear and concise unless a detailed answer is requested.', detailed: 'Give detailed, thorough answers with explanations and examples.' };
   function getSystem(extra) {
     let s = BASE_SYSTEM;
+    s += '\n' + (settings.emojis ? 'Use appropriate emojis naturally in your replies.' : 'Do not use emojis.');
+    s += '\n' + (STYLES[settings.style] || STYLES.balanced) + '\n' + (TONES[settings.tone] || TONES.friendly);
+    s += settings.replyLang && settings.replyLang !== 'auto' ? `\nAlways reply in ${settings.replyLang}, even if the user writes in another language, unless they ask otherwise.` : '\nReply in the language the user writes in.';
+    s += '\nCurrent date and time: ' + new Date().toString();
     if (settings.userName.trim()) s += `\nThe user's name is ${settings.userName.trim()}.`;
     if (settings.customInstr.trim()) s += `\nExtra instructions from the user:\n${settings.customInstr.trim()}`;
+    if (settings.memory) {
+      if (memory.length) s += '\nLong-term memory about the user (facts learned in earlier chats). Use them naturally when relevant and do not list them unless asked:\n' + memory.map(m => '- ' + m).join('\n');
+      s += '\nIf the user asks you to remember or forget something, confirm that you will. Your memory updates automatically after your reply.';
+    }
     if (extra) s += '\n' + extra;
     return s;
   }
   async function streamGeminiAPI(messages, onChunk, signal, extraSystem) {
-    if (!getKey()) throw new Error('API key is not set. Open Settings, then AI, and paste your Gemini API key.');
-    let recent = messages.filter(m => !m.error && (m.text || m.image || m.file)).slice(-12);
+    if (!getKey()) throw new Error('API key is missing. Add it at the top of the code (GEMINI_API_KEY).');
+    let recent = messages.filter(m => !m.error && (m.text || m.image || m.file)).slice(-40);
     while (recent.length && recent[0].role !== 'user') recent.shift();
-    const contents = recent.map(msg => {
-      const parts = [];
+    const contents = recent.map((msg, mi) => {
+      const old = mi < recent.length - 6, parts = [];
       if (msg.file && msg.file.text) parts.push({ text: `[Attached file: ${msg.file.name}]\n${msg.file.text}` });
-      if (msg.file && msg.file.dataUrl) parts.push({ inline_data: { mime_type: msg.file.mime, data: msg.file.dataUrl.split(',')[1] } });
+      if (msg.file && msg.file.dataUrl && !old) parts.push({ inline_data: { mime_type: msg.file.mime, data: msg.file.dataUrl.split(',')[1] } });
       if (msg.text) parts.push({ text: msg.text });
-      if (msg.image) parts.push({ inline_data: { mime_type: msg.image.split(';')[0].split(':')[1] || 'image/jpeg', data: msg.image.split(',')[1] } });
+      if (old && (msg.image || (msg.file && msg.file.dataUrl))) parts.push({ text: '[An attachment was sent here earlier]' });
+      if (msg.image && !old) parts.push({ inline_data: { mime_type: msg.image.split(';')[0].split(':')[1] || 'image/jpeg', data: msg.image.split(',')[1] } });
       if (!parts.length) parts.push({ text: ' ' });
       return { role: msg.role === 'assistant' ? 'model' : 'user', parts };
     });
@@ -1811,74 +1966,131 @@ BN|Brunei|Malay`.split('\n').map(l => {
     if (!grid.children.length) grid.innerHTML = '<div class="picker-empty" style="grid-column:1/-1">No theme found</div>';
     const cnt = $('themeCount'); if (cnt) cnt.textContent = '· ' + THEMES.length;
   }
+  const FLAG_OF = { 'en-US': 'US', 'en-GB': 'GB', 'bn-BD': 'BD', 'hi-IN': 'IN', 'ur-PK': 'PK', 'ar-SA': 'SA', 'es-ES': 'ES', 'fr-FR': 'FR', 'de-DE': 'DE', 'pt-BR': 'BR', 'ru-RU': 'RU', 'ja-JP': 'JP', 'ko-KR': 'KR', 'zh-CN': 'CN', 'tr-TR': 'TR', 'id-ID': 'ID' };
+  const REPLY_FLAG = { English: 'US', Bengali: 'BD', Hindi: 'IN', Urdu: 'PK', Arabic: 'SA', Spanish: 'ES', French: 'FR', German: 'DE', Portuguese: 'PT', Russian: 'RU', Japanese: 'JP', Korean: 'KR', Chinese: 'CN', Turkish: 'TR', Indonesian: 'ID' };
+  const REPLY_LANGS = ['English', 'Bengali', 'Hindi', 'Urdu', 'Arabic', 'Spanish', 'French', 'German', 'Portuguese', 'Russian', 'Japanese', 'Korean', 'Chinese', 'Turkish', 'Indonesian'];
+  function langItems(k) {
+    if (k === 'voiceLang') return VOICE_LANGS.map(v => ({ value: v[0], label: v[1], sub: v[0], flag: flagEmoji(FLAG_OF[v[0]]) }));
+    return [{ value: 'auto', label: 'Auto', sub: 'Same language as you write', icon: icons.globe }, ...REPLY_LANGS.map(l => ({ value: l, label: l, flag: flagEmoji(REPLY_FLAG[l]) }))];
+  }
+  function pickBtnHtml(k) {
+    const items = langItems(k), it = items.find(i => i.value === settings[k]) || items[0];
+    return `<span class="pbf">${it.icon || it.flag}</span><span class="pbt"></span>${icons.chev}`;
+  }
+  function refreshPickBtns() {
+    document.querySelectorAll('.pick-btn[data-pk], .vsel[data-pk]').forEach(b => {
+      const k = b.dataset.pk, items = langItems(k), it = items.find(i => i.value === settings[k]) || items[0];
+      b.innerHTML = pickBtnHtml(k); b.querySelector('.pbt').textContent = it.label;
+    });
+  }
+  async function choose(k) {
+    const v = await openPicker({
+      title: k === 'voiceLang' ? 'Voice language' : 'Reply language', icon: k === 'voiceLang' ? icons.volume : icons.chat,
+      sub: k === 'voiceLang' ? 'Used by the mic and voice chat.' : 'The language Vexa answers in.',
+      items: langItems(k), current: settings[k]
+    });
+    if (v === null || v === '__reset' || v === settings[k]) return false;
+    settings[k] = v; saveSettings(); refreshPickBtns();
+    return true;
+  }
+  function refreshMemUI() {
+    const list = $('memList'); if (!list) return;
+    list.innerHTML = '';
+    if (!memory.length) list.innerHTML = '<div class="mem-empty">Nothing saved yet. Tell Vexa about yourself and it will remember.</div>';
+    memory.forEach((m, i) => {
+      const row = document.createElement('div'); row.className = 'mem-item';
+      row.innerHTML = '<span></span>'; row.querySelector('span').textContent = m;
+      const del = document.createElement('button'); del.className = 'act danger'; del.innerHTML = icons.x; del.title = 'Forget this';
+      del.addEventListener('click', () => { memory.splice(i, 1); saveMemory(); refreshMemUI(); });
+      row.appendChild(del); list.appendChild(row);
+    });
+    const c = $('memCount'); if (c) c.textContent = '· ' + memory.length;
+  }
   function buildSettings() {
     const body = $('setBody');
     const toggle = (k, title, sub) => `<div class="set-row"><div class="set-info"><b>${title}</b><small>${sub}</small></div><button class="sw" data-k="${k}"></button></div>`;
-    body.innerHTML = `
-    <div class="set-sec"><div class="set-title">${icons.palette}<span>Appearance</span></div><div class="set-card">
-      <div class="set-block"><div class="set-label">Mode</div><div class="seg" id="modeSeg">
-        <button data-m="dark">${icons.moon}<span>Dark</span></button><button data-m="light">${icons.sun}<span>Light</span></button><button data-m="auto">${icons.monitor}<span>Auto</span></button></div></div>
-      <div class="set-block"><div class="set-label">Text size</div><div class="seg" id="sizeSeg">
-        <button data-s="14">Small</button><button data-s="15">Medium</button><button data-s="17">Large</button></div></div>
-      <div class="set-block"><div class="set-label">Theme <span class="count" id="themeCount"></span></div>
-        <div class="search-box" id="themeSearchBox">${icons.search}<input id="themeSearch" type="text" placeholder="Search themes..."></div>
-        <div class="theme-grid" id="themeGrid"></div></div>
-    </div></div>
+    const seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map(o => `<button data-v="${o[0]}">${o[2] || ''}<span>${o[1]}</span></button>`).join('')}</div>`;
+    const sec = (icon, title, inner) => `<div class="set-sec"><div class="set-title">${icon}<span>${title}</span></div><div class="set-card">${inner}</div></div>`;
+    body.innerHTML =
+      sec(icons.palette, 'Appearance',
+        `<div class="set-block"><div class="set-label">Mode</div>${seg('mode', [['dark', 'Dark', icons.moon], ['light', 'Light', icons.sun], ['auto', 'Auto', icons.monitor]])}</div>
+         <div class="set-block"><div class="set-label">Text size</div>${seg('fontSize', [[14, 'Small'], [15, 'Medium'], [17, 'Large']])}</div>
+         <div class="set-block"><div class="set-label">Theme <span class="count" id="themeCount"></span></div>
+           <div class="search-box" id="themeSearchBox">${icons.search}<input id="themeSearch" type="text" placeholder="Search themes..."></div>
+           <div class="theme-grid" id="themeGrid"></div></div>`) +
+      sec(icons.sliders, 'Chat',
+        toggle('startNew', 'Start with a new chat', 'Open a fresh chat every time you open or refresh the app') +
+        toggle('enterSend', 'Enter key sends', 'Off: Enter adds a new line, use the send button') +
+        toggle('showChips', 'Suggestions', 'Show quick prompts on the empty screen') +
+        toggle('haptics', 'Vibration', 'Small vibration when you send or get a reply')) +
+      sec(icons.chat, 'Replies',
+        `<div class="set-block"><div class="set-label">Answer length</div>${seg('style', [['short', 'Short'], ['balanced', 'Balanced'], ['detailed', 'Detailed']])}</div>
+         <div class="set-block"><div class="set-label">Tone</div>${seg('tone', [['friendly', 'Friendly'], ['professional', 'Professional'], ['casual', 'Casual']])}</div>
+         <div class="set-row"><div class="set-info"><b>Reply language</b><small>The language Vexa answers in</small></div>
+           <button class="pick-btn" data-pk="replyLang"></button></div>` +
+        toggle('emojis', 'Emojis in replies', 'Let Vexa use emojis')) +
+      sec(icons.volume, 'Voice',
+        `<div class="set-row"><div class="set-info"><b>Voice language</b><small>Used by the mic and voice chat</small></div>
+           <button class="pick-btn" data-pk="voiceLang"></button></div>
+         <div class="set-block"><div class="set-label">Speaking speed</div>${seg('voiceRate', [[0.85, 'Slow'], [1, 'Normal'], [1.2, 'Fast']])}</div>`) +
+      sec(icons.user, 'Personalize',
+        `<div class="set-block"><div class="set-label">Your name</div><input class="field" id="nameIn" type="text" maxlength="40" placeholder="What should Vexa call you?"></div>
+         <div class="set-block"><div class="set-label">Custom instructions</div><textarea class="field" id="instrIn" maxlength="1200" placeholder="Example: Explain things like I am a beginner."></textarea></div>`) +
+      sec(icons.bulb, 'Memory',
+        toggle('memory', 'Remember things about me', 'Vexa learns useful facts from your chats and remembers them in every chat') +
+        `<div class="set-block"><div class="set-label">Saved memories <span class="count" id="memCount"></span></div>
+           <div class="mem-list" id="memList"></div>
+           <div class="key-row" style="margin-top:10px"><input class="field" id="memIn" type="text" maxlength="160" placeholder="Add something for Vexa to remember"><button class="act" id="memAdd" title="Add">${icons.plus}</button></div></div>
+         <div class="set-btn-row"><button class="set-action danger" id="actMemClear">${icons.trash}<span>Clear memory</span></button></div>`) +
+      sec(icons.database, 'Data',
+        `<div class="set-btn-row">
+           <button class="set-action" id="actExportAll">${icons.download}<span>Export all chats</span></button>
+           <button class="set-action" id="actReset">${icons.reset}<span>Reset appearance and preferences</span></button>
+           <button class="set-action danger" id="actClear">${icons.trash}<span>Delete all chats</span></button></div>`) +
+      '<div class="about" id="aboutBox"></div>';
 
-    <div class="set-sec"><div class="set-title">${icons.sliders}<span>Chat</span></div><div class="set-card">
-      ${toggle('enterSend', 'Enter key sends', 'Off: Enter adds a new line, use the send button')}
-      ${toggle('showChips', 'Suggestions', 'Show quick prompts on the empty screen')}
-      ${toggle('haptics', 'Vibration', 'Small vibration when you send or get a reply')}
-      <div class="set-row"><div class="set-info"><b>Voice input language</b><small>Used by the mic button</small></div>
-        <select class="field" id="voiceSel">${VOICE_LANGS.map(v => `<option value="${v[0]}">${v[1]}</option>`).join('')}</select></div>
-    </div></div>
-
-    <div class="set-sec"><div class="set-title">${icons.user}<span>Personalize</span></div><div class="set-card">
-      <div class="set-block"><div class="set-label">Your name</div><input class="field" id="nameIn" type="text" maxlength="40" placeholder="What should Vexa call you?"></div>
-      <div class="set-block"><div class="set-label">Custom instructions</div><textarea class="field" id="instrIn" maxlength="1200" placeholder="Example: Reply in Bengali. Keep answers short."></textarea></div>
-    </div></div>
-
-    <div class="set-sec"><div class="set-title">${icons.key}<span>AI</span></div><div class="set-card">
-      <div class="set-block"><div class="set-label">Gemini API key (saved only on this device)</div>
-        <div class="key-row"><input class="field" id="keyIn" type="password" autocomplete="off" placeholder="Paste your API key"><button class="act" id="keyEye" title="Show or hide">${icons.eye}</button></div></div>
-      <div class="set-block"><div class="set-label">Model</div><input class="field" id="modelIn" type="text" placeholder="${GEMINI_MODEL}"></div>
-    </div></div>
-
-    <div class="set-sec"><div class="set-title">${icons.database}<span>Data</span></div><div class="set-card set-btn-row">
-      <button class="set-action" id="actExportAll">${icons.download}<span>Export all chats (JSON)</span></button>
-      <button class="set-action" id="actReset">${icons.reset}<span>Reset appearance and preferences</span></button>
-      <button class="set-action danger" id="actClear">${icons.trash}<span>Delete all chats</span></button>
-    </div></div>
-
-    <div class="about" id="aboutBox"></div>`;
-
-    const refreshSeg = () => {
-      body.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === settings.mode));
-      body.querySelectorAll('#sizeSeg button').forEach(b => b.classList.toggle('on', +b.dataset.s === settings.fontSize));
-    };
-    body.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => { settings.mode = b.dataset.m; saveSettings(); applyTheme(); refreshSeg(); renderThemes(); }));
-    body.querySelectorAll('#sizeSeg button').forEach(b => b.addEventListener('click', () => { settings.fontSize = +b.dataset.s; saveSettings(); applyTheme(); refreshSeg(); }));
-    refreshSeg();
-    $('themeSearch').addEventListener('input', (e) => { themeFilter = e.target.value.trim(); renderThemes(); });
-    renderThemes();
-
+    body.querySelectorAll('.seg[data-k]').forEach(sg => {
+      const k = sg.dataset.k, num = typeof DEFAULTS[k] === 'number';
+      const mark = () => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(settings[k]) === b.dataset.v));
+      sg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        settings[k] = num ? Number(b.dataset.v) : b.dataset.v; saveSettings(); mark();
+        if (k === 'mode' || k === 'fontSize') applyTheme();
+        if (k === 'mode') renderThemes();
+      }));
+      mark();
+    });
+    body.querySelectorAll('.pick-btn[data-pk]').forEach(b => b.addEventListener('click', () => choose(b.dataset.pk)));
+    refreshPickBtns();
     body.querySelectorAll('.sw').forEach(sw => {
       sw.classList.toggle('on', !!settings[sw.dataset.k]);
       sw.addEventListener('click', () => { settings[sw.dataset.k] = !settings[sw.dataset.k]; sw.classList.toggle('on', settings[sw.dataset.k]); saveSettings(); if (sw.dataset.k === 'showChips') renderMessages(); });
     });
-    $('voiceSel').value = settings.voiceLang;
-    $('voiceSel').addEventListener('change', (e) => { settings.voiceLang = e.target.value; saveSettings(); });
-    const bind = (id, key, after) => { const el = $(id); el.value = settings[key] || ''; el.addEventListener('input', () => { settings[key] = el.value; saveSettings(); if (after) after(); }); };
-    bind('nameIn', 'userName'); bind('instrIn', 'customInstr'); bind('keyIn', 'apiKey'); bind('modelIn', 'model', () => { $('modelBadge').textContent = getModel(); });
-    $('keyEye').addEventListener('click', () => { const k = $('keyIn'); const show = k.type === 'password'; k.type = show ? 'text' : 'password'; $('keyEye').innerHTML = show ? icons.eyeOff : icons.eye; });
+    $('themeSearch').addEventListener('input', (e) => { themeFilter = e.target.value.trim(); renderThemes(); });
+    renderThemes();
+    const bind = (id, key) => { const el = $(id); el.value = settings[key] || ''; el.addEventListener('input', () => { settings[key] = el.value; saveSettings(); }); };
+    bind('nameIn', 'userName'); bind('instrIn', 'customInstr');
+
+    refreshMemUI();
+    const addMem = () => {
+      const v = $('memIn').value.trim(); if (!v) return;
+      if (memory.length >= 80) { toast('Memory is full', 'err'); return; }
+      memory.push(v.slice(0, 160)); saveMemory(); $('memIn').value = ''; refreshMemUI();
+    };
+    $('memAdd').addEventListener('click', addMem);
+    $('memIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addMem(); } });
+    $('actMemClear').addEventListener('click', async () => {
+      if (!memory.length) { toast('Memory is already empty', 'info'); return; }
+      const ok = await openModal({ type: 'danger', title: 'Clear memory?', message: 'Vexa will forget everything it saved about you. Your chats stay.', confirmText: 'Clear memory', danger: true });
+      if (!ok) return;
+      memory = []; saveMemory(); refreshMemUI(); toast('Memory cleared', 'ok');
+    });
 
     $('actExportAll').addEventListener('click', () => {
-      if (!chats.length) { toast('No chats to export', 'info'); return; }
-      downloadBlob('hotron-chats.json', JSON.stringify(chats.map(c => ({ title: c.title, messages: c.messages.filter(m => !m.error).map(m => ({ role: m.role, text: m.text || '' })) })), null, 2), 'application/json');
-      toast('Export started', 'ok');
+      if (!chats.some(c => c.messages.length)) { toast('No chats to export', 'info'); return; }
+      openExport({ all: true, title: 'All chats', messages: chats.flatMap(c => c.messages) });
     });
     $('actReset').addEventListener('click', async () => {
-      const ok = await openModal({ type: 'warning', icon: 'reset', title: 'Reset preferences?', message: 'Theme, mode, text size and switches go back to default. Your chats and API key stay.', confirmText: 'Reset' });
+      const ok = await openModal({ type: 'warning', icon: 'reset', title: 'Reset preferences?', message: 'Theme, mode, reply style and switches go back to default. Your chats and memory stay.', confirmText: 'Reset' });
       if (!ok) return;
       const keep = settings.apiKey; settings = { ...DEFAULTS, apiKey: keep }; saveSettings(); applyTheme(); buildSettings(); renderMessages(); toast('Preferences reset', 'ok');
     });
@@ -1891,8 +2103,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
   }
   function buildAbout() {
     const msgs = chats.reduce((n, c) => n + c.messages.length, 0);
-    let kb = 0; try { kb = Math.round(new Blob([localStorage.getItem('gemini_chats') || '']).size / 1024); } catch (e) {}
-    $('aboutBox').innerHTML = `<svg viewBox="120 450 470 670" fill="none" stroke="currentColor" stroke-width="17"><use href="#zlogo"/></svg><br>HOTRON v1.0<br>${chats.length} chats · ${msgs} messages · ${kb} KB stored on this device`;
+    $('aboutBox').innerHTML = `<svg><use href="#zlogo"/></svg><br>HOTRON v1.0<br>${chats.length} chats · ${msgs} messages · ${memory.length} memories`;
   }
   let settingsLayer = null;
   function openSettings() {
@@ -1920,7 +2131,6 @@ BN|Brunei|Malay`.split('\n').map(l => {
   const VOICE_SYS = 'VOICE MODE: The user is speaking to you and your reply will be read aloud. Reply in the same language the user spoke. Keep it short and natural, 1 to 3 sentences unless more is truly needed. Do not use markdown, lists, code blocks, emojis or special symbols.';
   let voiceOn = false, voiceState = 'idle', vMuted = false, vRec = null, vLayer = null, vIdle = 0, vSession = 0, vSpeakTok = 0, vLast = '';
   $('vMute').innerHTML = icons.mic; $('vEnd').innerHTML = icons.x;
-  $('voiceLangSel').innerHTML = VOICE_LANGS.map(v => `<option value="${v[0]}">${v[1]}</option>`).join('');
 
   function setVoiceState(s) {
     voiceState = s; $('voiceOverlay').dataset.state = s;
@@ -2003,7 +2213,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
       if (sid !== vSession || !voiceOn || tok !== vSpeakTok) return;
       if (i >= chunks.length) { vListen(); return; }
       const u = new SpeechSynthesisUtterance(chunks[i++]);
-      u.lang = lang; if (voice) u.voice = voice;
+      u.lang = lang; u.rate = settings.voiceRate || 1; if (voice) u.voice = voice;
       u.onend = next; u.onerror = next;
       speechSynthesis.speak(u);
     };
@@ -2014,14 +2224,14 @@ BN|Brunei|Malay`.split('\n').map(l => {
     if (voiceOn) return;
     if (!online) { toast('No internet connection', 'err'); return; }
     if (isGenerating) { toast('Please wait or press stop first', 'info'); return; }
-    if (!getKey()) { toast('Add your API key in Settings first', 'err'); return; }
+    if (!getKey()) { toast('API key is missing in the code', 'err'); return; }
     if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) {
       openModal({ type: 'warning', title: 'Voice not supported', message: 'Your browser does not support voice recognition. Please use Chrome or Edge.', confirmText: 'OK', cancelText: 'Close' });
       return;
     }
     closeAttach(false);
     voiceOn = true; vMuted = false; vIdle = 0; vSession++; updateMuteBtn();
-    $('voiceLangSel').value = settings.voiceLang || 'en-US';
+    refreshPickBtns();
     vShow('', '');
     $('voiceOverlay').classList.add('show');
     setVoiceState('idle');
@@ -2051,9 +2261,8 @@ BN|Brunei|Malay`.split('\n').map(l => {
     else if (voiceState === 'thinking') { if (abortCtrl) abortCtrl.abort(); }
     else if (voiceState === 'idle') { vMuted = false; updateMuteBtn(); vIdle = 0; vListen(); }
   });
-  $('voiceLangSel').addEventListener('change', (e) => {
-    settings.voiceLang = e.target.value; saveSettings();
-    if (voiceState === 'listening') { vStopRec(); vListen(); }
+  $('voiceLangBtn').addEventListener('click', async () => {
+    if (await choose('voiceLang') && voiceState === 'listening') { vStopRec(); vListen(); }
   });
 
   /* ============================================================
