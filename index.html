@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0d1220" id="metaTheme">
-<title>HOTRON • v1.0</title>
+<title>HOTRON · v1.0</title>
 <style>
   :root {
     --bg:#0d1220; --bg2:#0f1420; --surface:#1a2030; --surface2:#242c3f; --surface3:#2d3750; --border:#2a3142;
@@ -394,6 +394,28 @@
   .pick-btn svg.chev { width:16px; height:16px; color:var(--faint); }
   .vsel { display:flex; align-items:center; gap:8px; cursor:pointer; }
   .vsel .pbf { font-size:17px; line-height:1; display:flex; }
+
+  .wake-dot { display:none; width:9px; height:9px; border-radius:50%; background:var(--faint); margin-left:2px; }
+  .wake-dot.wait { display:inline-block; }
+  .wake-dot.on { display:inline-block; background:#22c55e; animation:pulse 1.4s infinite; }
+  .voice-action { display:flex; justify-content:center; }
+  .v-open { display:flex; align-items:center; gap:10px; background:var(--accent); color:var(--accent-fg); border:none; border-radius:50px; padding:13px 24px; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 40%,transparent); animation:fadeIn .25s ease; }
+  .v-open svg { width:18px; height:18px; }
+  .set-note { padding:12px 14px 14px; font-size:12px; color:var(--faint); line-height:1.5; }
+
+  #pickerOverlay { backdrop-filter:blur(12px); }
+  .picker-list.grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:6px 16px 14px; }
+  .picker-list.grid .picker-item { flex-direction:column; text-align:center; gap:9px; padding:18px 8px 14px; border:1px solid var(--border); background:var(--surface); border-radius:20px; position:relative; animation:cardIn .3s ease backwards; }
+  .picker-list.grid .picker-item:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .picker-list.grid .pi-flag { width:56px; height:56px; font-size:31px; background:var(--surface2); }
+  .picker-list.grid .pi-main { align-items:center; flex:none; }
+  .picker-list.grid .pi-check { position:absolute; top:9px; right:9px; background:var(--accent); color:var(--accent-fg); border-radius:50%; width:22px; height:22px; align-items:center; justify-content:center; }
+  .picker-list.grid .pi-check svg { width:13px; height:13px; }
+  .picker-list.grid .picker-item.selected { border-color:var(--accent); background:var(--accent-soft); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent); }
+  @keyframes cardIn { from { opacity:0; transform:translateY(12px) scale(.95); } to { opacity:1; transform:none; } }
+  .bubble-row { display:flex; align-items:flex-end; gap:8px; max-width:100%; }
+  .bubble-row .bubble { min-width:0; }
+  .side-act { width:36px; height:36px; flex-shrink:0; }
 </style>
 </head>
 <body>
@@ -428,7 +450,7 @@
     </div>
     <div class="sidebar-bottom" id="sidebarBottom">
       <button class="settings-btn" id="settingsBtn"></button>
-      <div class="sidebar-footer">HOTRON v1.0</div>
+      <div class="sidebar-footer">HOTRON v2.0</div>
     </div>
   </aside>
 
@@ -440,7 +462,7 @@
         </button>
         <h1>
           <svg class="brand-logo"><use href="#zlogo"/></svg>
-          <span class="brand-name">HOTRON<span class="upgrade">v1.0</span></span>
+          <span class="brand-name">HOTRON<span class="upgrade">v2.0</span></span><span class="wake-dot" id="wakeDot" title="Hey Vexa"></span>
         </h1>
       </div>
       <span class="badge" id="modelBadge"></span>
@@ -481,7 +503,7 @@
 
 <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;">
 <input type="file" id="photoInput" accept="image/*" style="display:none;">
-<input type="file" id="fileInput" accept=".pdf,.txt,.md,.json,.csv,.tsv,.js,.jsx,.ts,.tsx,.html,.css,.py,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.sh,.sql,.xml,.yml,.yaml,.ini,.log,.kt,.swift,text/*" style="display:none;">
+<input type="file" id="fileInput" accept=".txt,.md,.json,.csv,.tsv,.js,.jsx,.ts,.tsx,.html,.css,.py,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.sh,.sql,.xml,.yml,.yaml,.ini,.log,.kt,.swift,text/*" style="display:none;">
 
 <!-- Settings -->
 <div class="modal-overlay sheet-overlay" id="settingsOverlay">
@@ -562,6 +584,7 @@
     </div>
     <div class="voice-status" id="voiceStatus">Listening…</div>
     <div class="voice-text" id="voiceText"><div class="vt-user" id="voiceUser"></div><div class="vt-ai" id="voiceAi"></div></div>
+    <div class="voice-action" id="voiceAction" style="display:none;"></div>
   </div>
   <div class="voice-controls">
     <button class="v-btn" id="vMute" title="Mute mic"></button>
@@ -574,10 +597,17 @@
 <script>
   /* ============================================================
      CONFIG
-     Put your Gemini API key in  Settings > AI  (saved only on this device).
+     AI providers: Groq first, OpenRouter when Groq's limit runs out.
      ============================================================ */
-  const GEMINI_API_KEY = "AQ.Ab8RN6L8zHRss6F_OZQU_kWPnhcYG4zfG4K_xYcgxAlC0fvrag";
-  const GEMINI_MODEL = "gemini-3.5-flash-lite";
+  // Best: paste your keys in Settings > AI providers (saved only on your device).
+  // Do NOT put real keys here if this file is on a public site such as GitHub Pages.
+  const GROQ_API_KEY = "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";
+  const OPENROUTER_API_KEY = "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";
+  const PROVIDER_ORDER = ['groq', 'openrouter'];   // tried in this order, next one is used when a limit is reached
+  const GROQ_MODEL = 'llama-3.3-70b-versatile';
+  const GROQ_VISION_MODEL = 'meta-llama/llama-4-scout-17b-16e-instruct';
+  const OPENROUTER_MODEL = 'openrouter/free';
+  const OPENROUTER_VISION_MODEL = 'openrouter/free';
 
   const BASE_SYSTEM = `
 You are Vexa, part of HOTRON v1.0
@@ -595,9 +625,9 @@ Don't say "part of HOTRON v1.0" in every first conversation.
   const mix = (a, b, t) => { const A = hex2rgb(a), B = hex2rgb(b); return rgb2hex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t); };
   const lum = (h) => { const [r, g, b] = hex2rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
 
-  const THEMES = `AMOLED|#0d1220|#2563eb
+  const THEMES = `HOTRON|#0d1220|#2563eb
 Midnight|#0a0a12|#6366f1
-DEFUALT|#000000|#3b82f6
+AMOLED|#000000|#3b82f6
 Ocean|#0a1722|#06b6d4
 Forest|#0c1712|#22c55e
 Sunset|#1a1012|#f97316
@@ -655,12 +685,10 @@ Orchid|#170f1c|#da70d6`.split('\n').map(l => l.split('|'));
   /* ============================================================
      SETTINGS
      ============================================================ */
-  const DEFAULTS = { theme: 'AMOLED', mode: 'dark', fontSize: 15, enterSend: true, showChips: true, haptics: true, startNew: true, voiceLang: 'en-US', voiceRate: 1, userName: '', customInstr: '', style: 'balanced', tone: 'friendly', replyLang: 'auto', emojis: true, memory: true, apiKey: '', model: '' };
+  const DEFAULTS = { theme: 'AMOLED', mode: 'dark', fontSize: 15, enterSend: true, showChips: true, haptics: true, startNew: true, wake: false, commands: true, wakeReply: '', voiceLang: 'en-US', voiceRate: 1, userName: '', customInstr: '', style: 'balanced', tone: 'friendly', replyLang: 'auto', emojis: true, memory: true, groqKey: '', orKey: '' };
   let settings = { ...DEFAULTS };
   try { settings = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('hotron_settings') || '{}') }; } catch (e) {}
   function saveSettings() { try { localStorage.setItem('hotron_settings', JSON.stringify(settings)); } catch (e) {} }
-  const getKey = () => (settings.apiKey || GEMINI_API_KEY || '').trim();
-  const getModel = () => (settings.model || GEMINI_MODEL).trim();
 
   function resolvedMode() {
     if (settings.mode === 'auto') return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -908,7 +936,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
   let chats = [], activeChatId = null, pendingAttach = null;
   let isGenerating = false, abortCtrl = null, online = navigator.onLine;
   let selectMode = false, selectedIds = new Set(), searchQuery = '';
-  let speakingMsg = null;
+  let speakingMsg = null, readTok = 0;
 
   const chatListEl = $('chatList'), messagesEl = $('messagesContainer'), messageInput = $('messageInput');
   const sendBtn = $('sendBtn'), voiceBtn = $('voiceBtn'), plusBtn = $('plusBtn'), attachMenu = $('attachMenu');
@@ -1108,6 +1136,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
       search.value = ''; search.placeholder = o.items.length > 30 ? 'Search country or language...' : 'Search...';
       $('pickerSearchBox').style.display = o.items.length > 8 ? 'flex' : 'none';
       origBtn.style.display = o.resetLabel ? 'flex' : 'none'; origBtn.textContent = o.resetLabel || '';
+      list.classList.toggle('grid', !!o.grid);
       const flagHtml = (it) => it.icon ? it.icon : (it.flag || '');
       pop.innerHTML = '';
       (o.popular || []).forEach(v => {
@@ -1127,13 +1156,14 @@ BN|Brunei|Malay`.split('\n').map(l => {
         const grouped = o.groups && !q;
         if (grouped) items = [...items].sort((a, b) => a.label.localeCompare(b.label));
         let last = '';
-        items.forEach(it => {
+        items.forEach((it, idx) => {
           if (grouped) {
             const L = it.label[0].toUpperCase();
             if (L !== last) { last = L; const h = document.createElement('div'); h.className = 'picker-letter'; h.textContent = L; list.appendChild(h); }
           }
           const b = document.createElement('button');
           b.className = 'picker-item' + (it.value === o.current ? ' selected' : '');
+          b.style.animationDelay = Math.min(idx, 16) * 25 + 'ms';
           b.innerHTML = `<span class="pi-flag">${flagHtml(it)}</span><span class="pi-main"><span class="pi-name"></span><span class="pi-sub"></span></span>` + (it.value === o.current ? `<span class="pi-check">${icons.check}</span>` : '');
           b.querySelector('.pi-name').textContent = it.label;
           const sub = b.querySelector('.pi-sub'); if (it.sub) sub.textContent = it.sub; else sub.remove();
@@ -1286,7 +1316,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
   /* ============================================================
      CHAT MANAGEMENT
      ============================================================ */
-  function stopSpeaking() { if (window.speechSynthesis) speechSynthesis.cancel(); speakingMsg = null; }
+  function stopSpeaking() { readTok++; if (window.speechSynthesis) speechSynthesis.cancel(); speakingMsg = null; }
   function createNewChat() {
     const cur = getActiveChat();
     if (cur && cur.messages.length === 0) { closeMobileSidebar(); messageInput.focus(); return; }
@@ -1574,7 +1604,12 @@ BN|Brunei|Malay`.split('\n').map(l => {
         if (msg.file) { const f = document.createElement('div'); f.className = 'file-chip'; f.innerHTML = icons.file + '<span></span>'; f.querySelector('span').textContent = msg.file.name; bubble.appendChild(f); }
         if (msg.image) { const img = document.createElement('img'); img.src = msg.image; img.alt = 'sent image'; bubble.appendChild(img); }
       }
-      msgDiv.appendChild(bubble);
+      if (msg.role === 'assistant' && !msg.pending && !msg.error) {
+        const row = document.createElement('div'); row.className = 'bubble-row';
+        row.appendChild(bubble);
+        row.appendChild(actBtn(speakingMsg === msg ? icons.stop : icons.volume, speakingMsg === msg ? 'Stop reading' : 'Read aloud', () => speak(msg), 'side-act' + (speakingMsg === msg ? ' on' : '')));
+        msgDiv.appendChild(row);
+      } else msgDiv.appendChild(bubble);
 
       if (!(msg.role === 'assistant' && msg.pending)) {
         const actions = document.createElement('div'); actions.className = 'message-actions';
@@ -1586,7 +1621,6 @@ BN|Brunei|Malay`.split('\n').map(l => {
           actions.appendChild(actBtn(icons.refresh, 'Regenerate', () => regenerate(idx)));
           if (!msg.error) {
             actions.appendChild(actBtn(icons.globe, msg.tr ? 'Translated: ' + msg.tr.lang : 'Translate', () => pickTranslate(idx), (msg.tr ? 'on' : '') + (msg.translating ? ' loading' : '')));
-            if (window.speechSynthesis) actions.appendChild(actBtn(speakingMsg === msg ? icons.stop : icons.volume, speakingMsg === msg ? 'Stop reading' : 'Read aloud', () => speak(msg), speakingMsg === msg ? 'on' : ''));
           }
         }
         actions.appendChild(actBtn(icons.trash, 'Delete', () => deleteMessage(idx), 'danger'));
@@ -1600,13 +1634,22 @@ BN|Brunei|Malay`.split('\n').map(l => {
 
   /* ---- read aloud ---- */
   function speak(msg) {
-    if (!window.speechSynthesis) return;
+    if (!window.speechSynthesis) { toast('Read aloud is not supported in this browser', 'err'); return; }
     if (speakingMsg === msg) { stopSpeaking(); renderMessages(); return; }
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(plainOf(msg)); u.rate = settings.voiceRate || 1;
-    speakingMsg = msg;
-    u.onend = u.onerror = () => { if (speakingMsg === msg) { speakingMsg = null; renderMessages(); } };
-    speechSynthesis.speak(u); renderMessages();
+    stopSpeaking();
+    const clean = speechClean(plainOf(msg));
+    if (!clean) return;
+    const lang = detectLang(clean) || settings.voiceLang || 'en-US', voice = pickVoice(lang), chunks = splitSentences(clean), tok = readTok;
+    speakingMsg = msg; let i = 0;
+    const next = () => {
+      if (tok !== readTok) return;
+      if (i >= chunks.length) { speakingMsg = null; renderMessages(); return; }
+      const u = new SpeechSynthesisUtterance(chunks[i++]);
+      u.lang = lang; u.rate = settings.voiceRate || 1; if (voice) u.voice = voice;
+      u.onend = next; u.onerror = next;
+      speechSynthesis.speak(u);
+    };
+    next(); renderMessages();
   }
 
   /* ============================================================
@@ -1682,8 +1725,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
       reader.onload = () => { pendingAttach = { kind: 'image', name: file.name, mime: file.type, dataUrl: reader.result }; renderPreview(); };
       reader.readAsDataURL(file);
     } else if (!forceImage && file.type === 'application/pdf') {
-      reader.onload = () => { pendingAttach = { kind: 'file', name: file.name, mime: 'application/pdf', dataUrl: reader.result }; renderPreview(); };
-      reader.readAsDataURL(file);
+      toast('PDF files are not supported yet', 'err');
     } else if (!forceImage && (file.type.startsWith('text/') || file.type === 'application/json' || TEXT_EXT.test(file.name))) {
       reader.onload = () => { pendingAttach = { kind: 'file', name: file.name, mime: file.type || 'text/plain', text: String(reader.result).slice(0, 120000) }; renderPreview(); };
       reader.readAsText(file);
@@ -1759,18 +1801,18 @@ BN|Brunei|Malay`.split('\n').map(l => {
     saveState(); renderChatList(); renderMessages({ bottom: true });
     abortCtrl = new AbortController();
     try {
-      const final = await streamGeminiAPI(history, (t) => { am.text = t; am.pending = false; scheduleRender(); if (opts.onText) opts.onText(t); }, abortCtrl.signal, opts.system);
+      const final = await streamAI(history, (t) => { am.text = t; am.pending = false; scheduleRender(); if (opts.onText) opts.onText(t); }, abortCtrl.signal, opts.system);
       am.text = final || 'No response received.';
       if (!final) am.error = true;
     } catch (err) {
       if (err.name === 'AbortError') { if (!am.text) { am.text = 'Stopped.'; am.error = true; } }
       else if (isNetErr(err) || !navigator.onLine) { am.text = 'No internet connection. Please check your network and try again.'; am.error = true; am.net = true; }
-      else { console.error(err); am.text = err.message || 'Something went wrong. Please try again.'; am.error = true; }
+      else { console.error(err); am.text = err.status === 429 ? 'The AI is busy right now (limit reached). Please try again in a minute.' : (err.message || 'Something went wrong. Please try again.'); am.error = true; }
     }
     delete am.pending; abortCtrl = null;
     setGenerating(false);
     saveState(); renderChatList(); renderMessages(); vib(8);
-    if (!am.error) { const lu = [...history].reverse().find(m => m.role === 'user'); if (lu && lu.text) updateMemory(lu.text, am.text); }
+    if (!am.error) { const lu = [...history].reverse().find(m => m.role === 'user'); if (lu && lu.text) updateMemory(lu.text, am.text); autoTitle(chat); }
     return am;
   }
 
@@ -1809,26 +1851,18 @@ BN|Brunei|Malay`.split('\n').map(l => {
     delete msg.translating; saveState(); renderMessages();
   }
   async function translateSegments(texts, c) {
-    if (!getKey()) throw new Error('API key not set');
+    if (!hasKey()) throw new Error('No API key');
     const prompt = 'Translate every string in the JSON array below into ' + c.lang + ' (as used in ' + c.name + '). ' +
       'Keep emojis, markdown symbols (like ** for bold), inline code in backticks, numbers, URLs and brand names (Vexa, HOTRON) unchanged. ' +
       'Return ONLY a JSON array of strings with exactly ' + texts.length + ' items in the same order.\n\n' + JSON.stringify(texts);
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${getModel()}:generateContent?key=${getKey()}`;
-    const res = await fetch(url, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 8000 } })
-    });
-    if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(`API ${res.status}: ${e?.error?.message || res.statusText}`); }
-    const data = await res.json();
-    let raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-    raw = raw.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
-    const arr = JSON.parse(raw);
+    const raw = await callLLM({ system: 'You are a precise translator. Output only valid JSON.', messages: [{ role: 'user', content: prompt }], temperature: 0.2, maxTokens: 4000 });
+    const arr = parseJsonLoose(raw);
     if (!Array.isArray(arr) || arr.length !== texts.length) throw new Error('Unexpected translation format');
     return arr.map(String);
   }
 
   /* ============================================================
-     GEMINI STREAMING
+     AI MEMORY, TITLES AND PROVIDERS
      ============================================================ */
   /* ============================================================
      LONG-TERM MEMORY
@@ -1839,41 +1873,50 @@ BN|Brunei|Malay`.split('\n').map(l => {
   let memBusy = false, memPending = null;
   async function updateMemory(userText, assistantText) {
     const t = (userText || '').trim();
-    if (!settings.memory || !getKey() || !navigator.onLine || t.length < 6) return;
+    if (!hasKey() || !navigator.onLine || t.length < 6) return;
     if (memBusy) { memPending = [userText, assistantText]; return; }
     memBusy = true;
     try {
       const prompt = [
         'You maintain a long-term memory about the user for a chat assistant.',
         'Current memory (JSON array of short facts): ' + JSON.stringify(memory),
-        'Assistant reply (context only): ' + JSON.stringify((assistantText || '').slice(0, 300)),
+        'Assistant reply (context only): ' + JSON.stringify((assistantText || '').replace(/\[\[[^\]]*\]\]/g, '').slice(0, 300)),
         'User message: ' + JSON.stringify(t.slice(0, 1500)),
         '',
         'Update the memory. Add NEW durable facts about the user (name, location, language, job, studies, interests, preferences, goals, projects, people in their life, important dates, how they like answers). Update facts that changed. Remove facts the user asked to forget or that are now false.',
-        'Rules: each fact is one short English sentence in third person, for example: User\'s name is Rahim. Never store passwords, API keys, card or ID numbers, or temporary things like one-off questions or a passing mood. Max 60 facts.',
+        'Rules: each fact is one short English sentence in third person, for example: User\'s name is Rahim. Never store passwords, API keys, card or ID numbers. Do not store temporary things (one-off questions, a passing mood), facts about AI products or plans, or what the user just asked. Max 60 facts.',
         'If nothing should change, return the current array unchanged. Return ONLY a JSON array of strings.'
       ].join('\n');
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${getModel()}:generateContent?key=${getKey()}`;
-      const res = await fetch(url, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 1500 } })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        let raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-        raw = raw.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
-        let arr = JSON.parse(raw);
-        if (Array.isArray(arr)) {
-          arr = [...new Set(arr.map(x => String(x).trim().slice(0, 180)).filter(Boolean))].slice(0, 80);
-          const forget = /forget|remove|delete|erase|clear|ভুলে|মুছ|ডিলিট/i.test(t);
-          if (!(arr.length < memory.length - 2 && !forget) && JSON.stringify(arr) !== JSON.stringify(memory)) {
-            memory = arr; saveMemory(); refreshMemUI(); toast('Memory updated', 'info');
-          }
+      const raw = await callLLM({ system: 'You maintain a memory list. Output only a JSON array of strings.', messages: [{ role: 'user', content: prompt }], temperature: 0.1, maxTokens: 1200 });
+      let arr = parseJsonLoose(raw);
+      if (Array.isArray(arr)) {
+        arr = [...new Set(arr.map(x => String(x).trim().slice(0, 180)).filter(Boolean))].slice(0, 80);
+        const forget = /forget|remove|delete|erase|clear|ভুলে|মুছ|ডিলিট/i.test(t);
+        if (!(arr.length < memory.length - 2 && !forget) && JSON.stringify(arr) !== JSON.stringify(memory)) {
+          memory = arr; saveMemory(); toast('Memory updated', 'info');
         }
       }
     } catch (e) { /* silent */ }
     memBusy = false;
     if (memPending) { const [a, b] = memPending; memPending = null; updateMemory(a, b); }
+  }
+
+  /* ---- automatic chat title ---- */
+  async function autoTitle(chat) {
+    if (chat.customTitle || chat.titled || !hasKey() || !navigator.onLine) return;
+    const u = chat.messages.find(m => m.role === 'user' && m.text), a = chat.messages.find(m => m.role === 'assistant' && !m.error && m.text);
+    if (!u || !a) return;
+    chat.titled = true;
+    try {
+      const raw = await callLLM({
+        system: 'You write very short chat titles.',
+        messages: [{ role: 'user', content: 'Write a short title (2 to 5 words) for this chat, in the same language as the user message. No quotes, no emojis, no punctuation at the end. Reply with the title only.\n\nUser: ' + u.text.slice(0, 400) + '\nAssistant: ' + a.text.replace(/\[\[[^\]]*\]\]/g, '').slice(0, 400) }],
+        temperature: 0.3, maxTokens: 30
+      });
+      const t = (raw || '').split('\n')[0].replace(/^["'“”‘’\s]+|["'“”‘’\s.!?।]+$/g, '').trim();
+      if (t && t.length <= 60 && !chat.customTitle) { chat.title = t; saveState(); renderChatList(); }
+      else chat.titled = false;
+    } catch (e) { chat.titled = false; }
   }
 
   const TONES = { friendly: 'Tone: warm and friendly.', professional: 'Tone: professional and polite.', casual: 'Tone: casual and relaxed, like a close friend.' };
@@ -1886,64 +1929,111 @@ BN|Brunei|Malay`.split('\n').map(l => {
     s += '\nCurrent date and time: ' + new Date().toString();
     if (settings.userName.trim()) s += `\nThe user's name is ${settings.userName.trim()}.`;
     if (settings.customInstr.trim()) s += `\nExtra instructions from the user:\n${settings.customInstr.trim()}`;
-    if (settings.memory) {
+    {
       if (memory.length) s += '\nLong-term memory about the user (facts learned in earlier chats). Use them naturally when relevant and do not list them unless asked:\n' + memory.map(m => '- ' + m).join('\n');
       s += '\nIf the user asks you to remember or forget something, confirm that you will. Your memory updates automatically after your reply.';
     }
     if (extra) s += '\n' + extra;
     return s;
   }
-  async function streamGeminiAPI(messages, onChunk, signal, extraSystem) {
-    if (!getKey()) throw new Error('API key is missing. Add it at the top of the code (GEMINI_API_KEY).');
-    let recent = messages.filter(m => !m.error && (m.text || m.image || m.file)).slice(-40);
-    while (recent.length && recent[0].role !== 'user') recent.shift();
-    const contents = recent.map((msg, mi) => {
-      const old = mi < recent.length - 6, parts = [];
-      if (msg.file && msg.file.text) parts.push({ text: `[Attached file: ${msg.file.name}]\n${msg.file.text}` });
-      if (msg.file && msg.file.dataUrl && !old) parts.push({ inline_data: { mime_type: msg.file.mime, data: msg.file.dataUrl.split(',')[1] } });
-      if (msg.text) parts.push({ text: msg.text });
-      if (old && (msg.image || (msg.file && msg.file.dataUrl))) parts.push({ text: '[An attachment was sent here earlier]' });
-      if (msg.image && !old) parts.push({ inline_data: { mime_type: msg.image.split(';')[0].split(':')[1] || 'image/jpeg', data: msg.image.split(',')[1] } });
-      if (!parts.length) parts.push({ text: ' ' });
-      return { role: msg.role === 'assistant' ? 'model' : 'user', parts };
-    });
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${getModel()}:streamGenerateContent?alt=sse&key=${getKey()}`;
-    const response = await fetch(url, {
-      method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: getSystem(extraSystem) }] }, contents,
-        generationConfig: { temperature: 0.9, topK: 40, topP: 0.95, maxOutputTokens: 4000 },
-        safetySettings: ['HARASSMENT', 'HATE_SPEECH', 'SEXUALLY_EXPLICIT', 'DANGEROUS_CONTENT'].map(c => ({ category: 'HARM_CATEGORY_' + c, threshold: 'BLOCK_MEDIUM_AND_ABOVE' }))
-      })
-    });
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(`API ${response.status}: ${errorData?.error?.message || response.statusText}`);
-    }
-    const reader = response.body.getReader(), decoder = new TextDecoder();
-    let buffer = '', fullText = '';
+  /* ---- AI providers: Groq first, OpenRouter as automatic backup ---- */
+  const LLM = {
+    groq: { name: 'Groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: () => (settings.groqKey || GROQ_API_KEY || '').trim(), model: () => GROQ_MODEL, vision: () => GROQ_VISION_MODEL },
+    openrouter: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: () => (settings.orKey || OPENROUTER_API_KEY || '').trim(), model: () => OPENROUTER_MODEL, vision: () => OPENROUTER_VISION_MODEL }
+  };
+  const cooldown = {}; let lastProvider = '';
+  const hasKey = () => PROVIDER_ORDER.some(p => LLM[p] && LLM[p].key());
+  function updateBadge() {
+    const first = PROVIDER_ORDER.map(p => LLM[p]).find(x => x && x.key());
+    $('modelBadge').textContent = lastProvider ? LLM[lastProvider].name : (first ? first.name : 'No API key');
+  }
+  const parseJsonLoose = (raw) => { raw = String(raw || '').trim(); const m = raw.match(/\[[\s\S]*\]/); return JSON.parse(m ? m[0] : raw); };
+
+  async function readSSE(res, onChunk) {
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = '', full = '';
     try {
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n'); buffer = lines.pop();
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split('\n'); buf = lines.pop();
         for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          const jsonStr = line.slice(6).trim();
-          if (!jsonStr || jsonStr === '[DONE]') continue;
-          try {
-            const parsed = JSON.parse(jsonStr);
-            const chunkText = parsed?.candidates?.[0]?.content?.parts?.map(p => p.text).filter(Boolean).join('') || '';
-            if (chunkText) { fullText += chunkText; onChunk(enforceBrandingRules(fullText)); }
-          } catch (e) { /* partial */ }
+          const l = line.trim();
+          if (!l.startsWith('data:')) continue;
+          const j = l.slice(5).trim();
+          if (!j || j === '[DONE]') continue;
+          try { const d = JSON.parse(j); const t = d?.choices?.[0]?.delta?.content; if (t) { full += t; if (onChunk) onChunk(full); } } catch (e) { /* partial */ }
         }
       }
-    } catch (e) {
-      if (e.name === 'AbortError') { const err = new Error('aborted'); err.name = 'AbortError'; throw err; }
-      throw e;
+    } catch (e) { if (e.name === 'AbortError' || !full) throw e; }
+    return full;
+  }
+
+  async function callLLM({ system, messages, stream = false, signal, onChunk, temperature = 0.7, maxTokens = 1500, vision = false }) {
+    const keyed = PROVIDER_ORDER.filter(p => LLM[p] && LLM[p].key());
+    if (!keyed.length) throw new Error('No API key yet. Open Settings, then AI providers, and add your Groq or OpenRouter key.');
+    let order = keyed.filter(p => !(cooldown[p] > Date.now()));
+    if (!order.length) order = keyed;
+    let lastErr = null;
+    for (const p of order) {
+      const P = LLM[p];
+      try {
+        const res = await fetch(P.url, {
+          method: 'POST', signal,
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + P.key() },
+          body: JSON.stringify({ model: vision ? P.vision() : P.model(), messages: [{ role: 'system', content: system }, ...messages], temperature, max_tokens: maxTokens, stream })
+        });
+        if (!res.ok) {
+          const e = await res.json().catch(() => ({}));
+          const err = new Error(`${P.name} ${res.status}: ${e?.error?.message || res.statusText}`);
+          err.status = res.status; err.retryAfter = Number(res.headers.get('retry-after')) || 0;
+          throw err;
+        }
+        if (!stream) {
+          const d = await res.json(), txt = d?.choices?.[0]?.message?.content;
+          if (!txt) throw new Error(P.name + ': empty reply');
+          lastProvider = p; updateBadge(); return txt;
+        }
+        const full = await readSSE(res, onChunk);
+        if (!full) throw new Error(P.name + ': empty reply');
+        lastProvider = p; updateBadge(); return full;
+      } catch (e) {
+        if (e.name === 'AbortError') throw e;
+        lastErr = e;
+        const st = e.status;
+        const ms = st === 429 ? Math.min(Math.max((e.retryAfter || 0) * 1000, 60000), 1800000) : (st === 401 || st === 403) ? 1800000 : st === 402 ? 600000 : (st === 400 || st === 404) ? 300000 : 20000;
+        cooldown[p] = Date.now() + ms;
+      }
     }
-    return enforceBrandingRules(fullText);
+    throw lastErr;
+  }
+
+  function buildMessages(history) {
+    const recent = history.filter(m => !m.error && (m.text || m.image || m.file)).slice(-40);
+    while (recent.length && recent[0].role !== 'user') recent.shift();
+    let lastImg = -1; recent.forEach((m, i) => { if (m.image) lastImg = i; });
+    let vision = false;
+    const out = recent.map((m, i) => {
+      let text = '';
+      if (m.file && m.file.text) text += `[Attached file: ${m.file.name}]\n${m.file.text}\n\n`;
+      else if (m.file) text += `[Attached file: ${m.file.name} (could not be read)]\n`;
+      if (m.text) text += m.text;
+      if (m.role === 'assistant') return { role: 'assistant', content: text || ' ' };
+      if (m.image) {
+        if (i === lastImg && i >= recent.length - 6) { vision = true; return { role: 'user', content: [{ type: 'text', text: text || 'Describe this image.' }, { type: 'image_url', image_url: { url: m.image } }] }; }
+        text += '\n[An image was sent here earlier]';
+      }
+      return { role: 'user', content: text || ' ' };
+    });
+    return { messages: out, vision };
+  }
+
+  async function streamAI(history, onChunk, signal, extraSystem) {
+    const { messages, vision } = buildMessages(history);
+    if (!messages.length) throw new Error('Nothing to send.');
+    const full = await callLLM({ system: getSystem(extraSystem), messages, stream: true, signal, vision, temperature: 0.8, maxTokens: 3000, onChunk: (t) => onChunk(enforceBrandingRules(t)) });
+    return enforceBrandingRules(full);
   }
 
   /* ============================================================
@@ -1986,8 +2076,8 @@ BN|Brunei|Malay`.split('\n').map(l => {
   async function choose(k) {
     const v = await openPicker({
       title: k === 'voiceLang' ? 'Voice language' : 'Reply language', icon: k === 'voiceLang' ? icons.volume : icons.chat,
-      sub: k === 'voiceLang' ? 'Used by the mic and voice chat.' : 'The language Vexa answers in.',
-      items: langItems(k), current: settings[k]
+      sub: k === 'voiceLang' ? 'Pick the language you will speak. Vexa listens and answers in it.' : 'The language Vexa answers in.',
+      items: langItems(k), current: settings[k], grid: true
     });
     if (v === null || v === '__reset' || v === settings[k]) return false;
     settings[k] = v; saveSettings(); refreshPickBtns();
@@ -2033,15 +2123,18 @@ BN|Brunei|Malay`.split('\n').map(l => {
         `<div class="set-row"><div class="set-info"><b>Voice language</b><small>Used by the mic and voice chat</small></div>
            <button class="pick-btn" data-pk="voiceLang"></button></div>
          <div class="set-block"><div class="set-label">Speaking speed</div>${seg('voiceRate', [[0.85, 'Slow'], [1, 'Normal'], [1.2, 'Fast']])}</div>`) +
+      sec(icons.mic, 'Hands-free',
+        toggle('wake', 'Hey Vexa', 'Say "Hey Vexa" while the app is open and the screen is on') +
+        toggle('commands', 'Voice commands', 'Ask Vexa to open YouTube, WhatsApp, Maps, search, call and more') +
+        `<div class="set-block"><div class="set-label">Wake reply</div><input class="field" id="wakeIn" type="text" maxlength="60" placeholder="Yes sir, tell me."></div>
+         <div class="set-note">A web page cannot listen in the background or read messages from other apps. Hey Vexa works only while this app is open on screen.</div>`) +
       sec(icons.user, 'Personalize',
         `<div class="set-block"><div class="set-label">Your name</div><input class="field" id="nameIn" type="text" maxlength="40" placeholder="What should Vexa call you?"></div>
          <div class="set-block"><div class="set-label">Custom instructions</div><textarea class="field" id="instrIn" maxlength="1200" placeholder="Example: Explain things like I am a beginner."></textarea></div>`) +
-      sec(icons.bulb, 'Memory',
-        toggle('memory', 'Remember things about me', 'Vexa learns useful facts from your chats and remembers them in every chat') +
-        `<div class="set-block"><div class="set-label">Saved memories <span class="count" id="memCount"></span></div>
-           <div class="mem-list" id="memList"></div>
-           <div class="key-row" style="margin-top:10px"><input class="field" id="memIn" type="text" maxlength="160" placeholder="Add something for Vexa to remember"><button class="act" id="memAdd" title="Add">${icons.plus}</button></div></div>
-         <div class="set-btn-row"><button class="set-action danger" id="actMemClear">${icons.trash}<span>Clear memory</span></button></div>`) +
+      sec(icons.key, 'AI providers',
+        `<div class="set-block"><div class="set-label">Groq API key</div><div class="key-row"><input class="field" id="groqIn" type="password" autocomplete="off" placeholder="gsk_..."><button class="act" data-eye="groqIn" title="Show or hide">${icons.eye}</button></div></div>
+         <div class="set-block"><div class="set-label">OpenRouter API key</div><div class="key-row"><input class="field" id="orIn" type="password" autocomplete="off" placeholder="sk-or-..."><button class="act" data-eye="orIn" title="Show or hide">${icons.eye}</button></div></div>
+         <div class="set-note">Vexa uses Groq first. When its limit runs out it switches to OpenRouter by itself, and goes back when Groq recovers. Keys are saved only on this device.</div>`) +
       sec(icons.database, 'Data',
         `<div class="set-btn-row">
            <button class="set-action" id="actExportAll">${icons.download}<span>Export all chats</span></button>
@@ -2063,36 +2156,23 @@ BN|Brunei|Malay`.split('\n').map(l => {
     refreshPickBtns();
     body.querySelectorAll('.sw').forEach(sw => {
       sw.classList.toggle('on', !!settings[sw.dataset.k]);
-      sw.addEventListener('click', () => { settings[sw.dataset.k] = !settings[sw.dataset.k]; sw.classList.toggle('on', settings[sw.dataset.k]); saveSettings(); if (sw.dataset.k === 'showChips') renderMessages(); });
+      sw.addEventListener('click', () => { settings[sw.dataset.k] = !settings[sw.dataset.k]; sw.classList.toggle('on', settings[sw.dataset.k]); saveSettings(); if (sw.dataset.k === 'showChips') renderMessages(); if (sw.dataset.k === 'wake') armWake(); });
     });
     $('themeSearch').addEventListener('input', (e) => { themeFilter = e.target.value.trim(); renderThemes(); });
     renderThemes();
     const bind = (id, key) => { const el = $(id); el.value = settings[key] || ''; el.addEventListener('input', () => { settings[key] = el.value; saveSettings(); }); };
-    bind('nameIn', 'userName'); bind('instrIn', 'customInstr');
+    bind('nameIn', 'userName'); bind('instrIn', 'customInstr'); bind('wakeIn', 'wakeReply'); bind('groqIn', 'groqKey'); bind('orIn', 'orKey');
+    body.querySelectorAll('[data-eye]').forEach(b => b.addEventListener('click', () => { const k = $(b.dataset.eye), show = k.type === 'password'; k.type = show ? 'text' : 'password'; b.innerHTML = show ? icons.eyeOff : icons.eye; }));
 
-    refreshMemUI();
-    const addMem = () => {
-      const v = $('memIn').value.trim(); if (!v) return;
-      if (memory.length >= 80) { toast('Memory is full', 'err'); return; }
-      memory.push(v.slice(0, 160)); saveMemory(); $('memIn').value = ''; refreshMemUI();
-    };
-    $('memAdd').addEventListener('click', addMem);
-    $('memIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addMem(); } });
-    $('actMemClear').addEventListener('click', async () => {
-      if (!memory.length) { toast('Memory is already empty', 'info'); return; }
-      const ok = await openModal({ type: 'danger', title: 'Clear memory?', message: 'Vexa will forget everything it saved about you. Your chats stay.', confirmText: 'Clear memory', danger: true });
-      if (!ok) return;
-      memory = []; saveMemory(); refreshMemUI(); toast('Memory cleared', 'ok');
-    });
 
     $('actExportAll').addEventListener('click', () => {
       if (!chats.some(c => c.messages.length)) { toast('No chats to export', 'info'); return; }
       openExport({ all: true, title: 'All chats', messages: chats.flatMap(c => c.messages) });
     });
     $('actReset').addEventListener('click', async () => {
-      const ok = await openModal({ type: 'warning', icon: 'reset', title: 'Reset preferences?', message: 'Theme, mode, reply style and switches go back to default. Your chats and memory stay.', confirmText: 'Reset' });
+      const ok = await openModal({ type: 'warning', icon: 'reset', title: 'Reset preferences?', message: 'Theme, mode, reply style and switches go back to default. Your chats, keys and memory stay.', confirmText: 'Reset' });
       if (!ok) return;
-      const keep = settings.apiKey; settings = { ...DEFAULTS, apiKey: keep }; saveSettings(); applyTheme(); buildSettings(); renderMessages(); toast('Preferences reset', 'ok');
+      const kg = settings.groqKey, ko = settings.orKey; settings = { ...DEFAULTS, groqKey: kg, orKey: ko }; saveSettings(); applyTheme(); buildSettings(); renderMessages(); toast('Preferences reset', 'ok');
     });
     $('actClear').addEventListener('click', async () => {
       const ok = await openModal({ type: 'danger', title: 'Delete all chats?', message: `All ${chats.length} chats will be permanently removed. This cannot be undone.`, confirmText: 'Delete all', danger: true });
@@ -2164,6 +2244,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
 
   function vListen() {
     if (!voiceOn) return;
+    if (document.hidden) { setVoiceState('idle'); return; }
     if (vMuted) { setVoiceState('idle'); return; }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (window.speechSynthesis) { vSpeakTok++; speechSynthesis.cancel(); }
@@ -2193,25 +2274,31 @@ BN|Brunei|Malay`.split('\n').map(l => {
   async function vAsk(text) {
     const sid = vSession, chat = getActiveChat();
     if (!chat) { closeVoice(false); return; }
-    vIdle = 0; setVoiceState('thinking'); vShow(text, '');
+    vIdle = 0; setVoiceState('thinking'); vShow(text, ''); hideVoiceAction();
     chat.messages.push({ role: 'user', text });
     if (!chat.customTitle && (chat.title === 'New Chat' || chat.messages.length === 1)) chat.title = text.slice(0, 40);
-    const am = await runAssistant(chat, { system: VOICE_SYS, onText: (t) => { if (sid === vSession && voiceOn) vShow(null, t); } });
+    const am = await runAssistant(chat, { system: voiceSystem(), onText: (t) => { if (sid === vSession && voiceOn) vShow(null, stripTags(t)); } });
     if (sid !== vSession || !voiceOn) return;
     if (!am || am.error) { vShow(null, am ? am.text : ''); setVoiceState('idle'); return; }
-    vSpeak(am.text);
+    const ex = extractActions(am.text);
+    am.text = ex.text || 'Okay.'; saveState();
+    vShow(null, am.text);
+    if (ex.acts.length) {
+      const a = ex.acts[0]; showVoiceAction(a);
+      vSpeak(am.text, () => { launchUrl(a.url); setTimeout(() => { if (voiceOn && !document.hidden) vListen(); }, 1500); });
+    } else vSpeak(am.text);
   }
 
-  function vSpeak(text) {
+  function vSpeak(text, onDone) {
     const sid = vSession, clean = speechClean(text);
-    if (!clean || !window.speechSynthesis) { vListen(); return; }
+    if (!clean || !window.speechSynthesis) { if (onDone) onDone(); else vListen(); return; }
     setVoiceState('speaking');
     const lang = detectLang(clean) || settings.voiceLang || 'en-US', chunks = splitSentences(clean), voice = pickVoice(lang);
     speechSynthesis.cancel();
     const tok = ++vSpeakTok; let i = 0;
     const next = () => {
       if (sid !== vSession || !voiceOn || tok !== vSpeakTok) return;
-      if (i >= chunks.length) { vListen(); return; }
+      if (i >= chunks.length) { if (onDone) onDone(); else vListen(); return; }
       const u = new SpeechSynthesisUtterance(chunks[i++]);
       u.lang = lang; u.rate = settings.voiceRate || 1; if (voice) u.voice = voice;
       u.onend = next; u.onerror = next;
@@ -2220,23 +2307,23 @@ BN|Brunei|Malay`.split('\n').map(l => {
     next();
   }
 
-  function openVoice() {
+  function openVoice(opts = {}) {
     if (voiceOn) return;
     if (!online) { toast('No internet connection', 'err'); return; }
     if (isGenerating) { toast('Please wait or press stop first', 'info'); return; }
-    if (!getKey()) { toast('API key is missing in the code', 'err'); return; }
+    if (!hasKey()) { toast('Add a Groq or OpenRouter key in Settings first', 'err'); return; }
     if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) {
       openModal({ type: 'warning', title: 'Voice not supported', message: 'Your browser does not support voice recognition. Please use Chrome or Edge.', confirmText: 'OK', cancelText: 'Close' });
       return;
     }
-    closeAttach(false);
+    closeAttach(false); stopWake();
     voiceOn = true; vMuted = false; vIdle = 0; vSession++; updateMuteBtn();
     refreshPickBtns();
     vShow('', '');
     $('voiceOverlay').classList.add('show');
     setVoiceState('idle');
     vLayer = pushLayer((fb) => closeVoice(fb));
-    vListen();
+    if (opts.greet) { vShow('', opts.greet); vSpeak(opts.greet); } else vListen();
   }
   function closeVoice(fromBack) {
     if (!voiceOn) return;
@@ -2248,6 +2335,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
     const l = vLayer; vLayer = null;
     if (!fromBack && l) removeLayer(l);
     renderChatList(); renderMessages({ bottom: true });
+    if (settings.wake) setTimeout(startWake, 600);
   }
 
   $('vEnd').addEventListener('click', () => closeVoice(false));
@@ -2263,6 +2351,104 @@ BN|Brunei|Malay`.split('\n').map(l => {
   });
   $('voiceLangBtn').addEventListener('click', async () => {
     if (await choose('voiceLang') && voiceState === 'listening') { vStopRec(); vListen(); }
+  });
+
+
+  /* ============================================================
+     HANDS-FREE: "Hey Vexa" wake word + phone commands
+     ============================================================ */
+  const mk = (pkg, scheme, rest = '') => `intent://${rest}#Intent;scheme=${scheme};package=${pkg};end`;
+  const APPS = {
+    youtube: { label: 'YouTube', url: mk('com.google.android.youtube', 'vnd.youtube') },
+    whatsapp: { label: 'WhatsApp', url: mk('com.whatsapp', 'whatsapp') },
+    messenger: { label: 'Messenger', url: mk('com.facebook.orca', 'fb-messenger') },
+    instagram: { label: 'Instagram', url: mk('com.instagram.android', 'instagram', 'app') },
+    facebook: { label: 'Facebook', url: mk('com.facebook.katana', 'fb', 'feed') },
+    telegram: { label: 'Telegram', url: mk('org.telegram.messenger', 'tg') },
+    spotify: { label: 'Spotify', url: mk('com.spotify.music', 'spotify') },
+    gmail: { label: 'Gmail', url: mk('com.google.android.gm', 'googlegmail') },
+    maps: { label: 'Maps', url: mk('com.google.android.apps.maps', 'geo', '0,0?q=') },
+    chrome: { label: 'Chrome', url: mk('com.android.chrome', 'googlechrome') },
+    twitter: { label: 'X', url: mk('com.twitter.android', 'twitter') },
+    playstore: { label: 'Play Store', url: mk('com.android.vending', 'market') },
+    camera: { label: 'Camera', url: 'intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end' },
+    settings: { label: 'Settings', url: 'intent:#Intent;action=android.settings.SETTINGS;end' },
+    phone: { label: 'Phone', url: 'tel:' }
+  };
+  const ACTION_SYS = 'PHONE CONTROL: You can control the user\'s phone. If the user asks to open an app or do one of the things below, reply with ONE short confirmation sentence in their language and end with exactly one tag. Tags: [[open:APP]] where APP is one of youtube, whatsapp, messenger, instagram, facebook, telegram, spotify, gmail, maps, chrome, twitter, playstore, camera, settings, phone; [[yt:search words]] to search or play something on YouTube; [[web:search words]] to search Google; [[map:place]] for maps or directions; [[call:phone number]] to call a number; [[wa:phone number with country code|message text]] to message a number on WhatsApp. Never say you cannot open apps. You cannot read or reply to messages from other apps.';
+  const voiceSystem = () => VOICE_SYS + (settings.commands ? ' ' + ACTION_SYS : '');
+  const stripTags = (t) => t.replace(/\[\[[^\]]*\]\]/g, '').replace(/\[\[[^\]]*$/, '').replace(/\s{2,}/g, ' ').trim();
+
+  function buildAction(kind, arg) {
+    arg = (arg || '').trim();
+    const q = encodeURIComponent(arg);
+    if (kind === 'open') { const a = APPS[arg.toLowerCase().replace(/[^a-z]/g, '')]; return a ? { label: 'Open ' + a.label, url: a.url } : null; }
+    if (kind === 'yt') return arg ? { label: 'Search YouTube', url: mk('com.google.android.youtube', 'https', 'www.youtube.com/results?search_query=' + q) } : null;
+    if (kind === 'web') return arg ? { label: 'Search Google', url: `intent://www.google.com/search?q=${q}#Intent;scheme=https;S.browser_fallback_url=${encodeURIComponent('https://www.google.com/search?q=' + arg)};end` } : null;
+    if (kind === 'map') return arg ? { label: 'Open Maps', url: mk('com.google.android.apps.maps', 'geo', '0,0?q=' + q) } : null;
+    if (kind === 'call') { const n = arg.replace(/[^\d+]/g, ''); return n.length >= 5 ? { label: 'Call ' + n, url: 'tel:' + n } : null; }
+    if (kind === 'wa') {
+      const parts = arg.split('|'), n = (parts[0] || '').replace(/\D/g, '');
+      return n.length >= 6 ? { label: 'WhatsApp message', url: mk('com.whatsapp', 'whatsapp', `send?phone=${n}&text=${encodeURIComponent(parts.slice(1).join('|').trim())}`) } : null;
+    }
+    return null;
+  }
+  function extractActions(text) {
+    const acts = [];
+    const clean = text.replace(/\[\[(\w+):([^\]]*)\]\]/g, (m, k, a) => { const x = buildAction(k, a); if (x) acts.push(x); return ''; }).replace(/\s{2,}/g, ' ').trim();
+    return { text: clean, acts };
+  }
+  function launchUrl(url) {
+    try { const a = document.createElement('a'); a.href = url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+    catch (e) { /* blocked */ }
+  }
+  function showVoiceAction(a) {
+    const box = $('voiceAction'); box.innerHTML = ''; box.style.display = 'flex';
+    const b = document.createElement('button'); b.className = 'v-open'; b.innerHTML = icons.arrowUp.replace('<svg class="i"', '<svg class="i" style="transform:rotate(45deg)"') + '<span></span>';
+    b.querySelector('span').textContent = a.label;
+    b.addEventListener('click', () => launchUrl(a.url));
+    box.appendChild(b);
+  }
+  function hideVoiceAction() { const box = $('voiceAction'); box.innerHTML = ''; box.style.display = 'none'; }
+
+  /* ---- wake word ---- */
+  const WAKE_RE = /(vexa|vaxa|veksa|vecsa|bexa|vexar|ভেক্সা|ভেক্স|ভেকসা|বেক্সা|ভেক্সার)/i;
+  let wakeRec = null;
+  const wakeSupported = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  function updateWakeDot() { $('wakeDot').className = 'wake-dot' + (wakeRec ? ' on' : (settings.wake ? ' wait' : '')); }
+  function startWake() {
+    if (!settings.wake || wakeRec || voiceOn || document.hidden || !wakeSupported()) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = new SR();
+    wakeRec = rec;
+    rec.lang = settings.voiceLang || 'en-US'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) { if (WAKE_RE.test(e.results[i][0].transcript)) { onWake(); return; } } };
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { settings.wake = false; saveSettings(); stopWake(); toast('Microphone permission is blocked', 'err'); }
+    };
+    rec.onend = () => { if (wakeRec !== rec) return; wakeRec = null; updateWakeDot(); if (settings.wake && !voiceOn && !document.hidden) setTimeout(startWake, 500); };
+    try { rec.start(); updateWakeDot(); } catch (e) { wakeRec = null; }
+  }
+  function stopWake() { if (wakeRec) { const r = wakeRec; wakeRec = null; try { r.abort(); } catch (e) {} } updateWakeDot(); }
+  function onWake() {
+    stopWake(); vib([30, 40, 30]);
+    const bn = (settings.voiceLang || '').startsWith('bn');
+    const reply = (settings.wakeReply || '').trim() || (bn ? 'জি স্যার, বলুন।' : 'Yes sir, tell me.');
+    openVoice({ greet: reply });
+    if (!voiceOn) setTimeout(startWake, 1500);
+  }
+  function armWake() {
+    if (!settings.wake) { stopWake(); updateWakeDot(); return; }
+    if (!wakeSupported()) { toast('This browser does not support voice recognition', 'err'); return; }
+    updateWakeDot();
+    if (navigator.userActivation && navigator.userActivation.hasBeenActive) startWake();
+    else ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, startWake, { once: true, passive: true }));
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopWake();
+    else {
+      if (settings.wake) startWake();
+      if (voiceOn && voiceState === 'idle' && !vMuted) vListen();
+    }
   });
 
   /* ============================================================
@@ -2281,20 +2467,50 @@ BN|Brunei|Malay`.split('\n').map(l => {
   messageInput.addEventListener('input', () => { autoGrow(); updateSendState(); });
   newChatBtn.addEventListener('click', createNewChat);
 
-  [[icons.bulb, 'Explain AI in simple words'], [icons.code, 'Write a to-do app in HTML'], [icons.heart, '5 healthy dinner ideas'], [icons.mail, 'Help me write an email']].forEach(([icon, t]) => {
-    const b = document.createElement('button'); b.className = 'chip'; b.innerHTML = icon + '<span></span>'; b.querySelector('span').textContent = t;
-    b.addEventListener('click', () => { if (!online) { toast('No internet connection', 'err'); return; } messageInput.value = t; sendMessage(); });
-    $('chips').appendChild(b);
-  });
+  const SUGGESTIONS = [
+    [icons.bulb, 'Explain AI in simple words'], [icons.code, 'Write a to-do app in HTML'], [icons.heart, '5 healthy dinner ideas'], [icons.mail, 'Help me write an email'],
+    [icons.globe, 'Teach me 10 useful English phrases'], [icons.chat, 'Give me a fun fact about space'], [icons.sun, 'Plan my perfect morning routine'], [icons.moon, 'Tips to sleep better tonight'],
+    [icons.palette, 'Suggest a color palette for my app'], [icons.code, 'Explain JavaScript promises simply'], [icons.database, 'What is a database? Explain with an example'], [icons.user, 'Help me prepare for a job interview'],
+    [icons.bulb, 'Give me 5 startup ideas'], [icons.pencil, 'Write a short story about a robot'], [icons.search, 'How does the internet work?'], [icons.heart, 'A quick 10 minute home workout'],
+    [icons.sliders, 'How can I save money every month?'], [icons.mail, 'Write a polite leave application'], [icons.globe, 'ঢাকার কাছে ঘুরতে যাওয়ার ৫টা জায়গা বলো'], [icons.bulb, 'আমাকে একটা মজার ধাঁধা দাও'],
+    [icons.code, 'Make a calculator in JavaScript'], [icons.chat, 'Tell me a joke'], [icons.sun, 'What can I cook with rice and eggs?'], [icons.file, 'Summarize a long text for me'],
+    [icons.camera, 'How to take better phone photos?'], [icons.volume, 'Help me improve my speaking'], [icons.key, 'How to create a strong password?'], [icons.refresh, 'Give me a 7 day study plan'],
+    [icons.palette, 'Design ideas for a logo'], [icons.code, 'Help me fix my code'], [icons.user, 'How to become more confident?'], [icons.globe, 'Translate "good morning" into 5 languages'],
+    [icons.image, 'Describe a beautiful sunset scene'], [icons.search, 'Explain how electricity works'], [icons.bulb, 'An interesting history fact for today'], [icons.heart, 'Healthy breakfast ideas'],
+    [icons.sliders, 'Teach me a new skill in 10 minutes'], [icons.mail, 'Write a professional LinkedIn message'], [icons.moon, 'Tell me a bedtime story'], [icons.wave, 'What are good habits for success?']
+  ];
+  let chipHour = -1;
+  function pickChips() {
+    let seed = Math.floor(Date.now() / 3600000) * 9301 + 49297;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const a = [...SUGGESTIONS];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a.slice(0, 4);
+  }
+  function renderChips(force) {
+    const h = Math.floor(Date.now() / 3600000);
+    if (!force && h === chipHour) return;
+    chipHour = h;
+    const box = $('chips'); box.innerHTML = '';
+    pickChips().forEach(([icon, t]) => {
+      const b = document.createElement('button'); b.className = 'chip'; b.innerHTML = icon + '<span></span>'; b.querySelector('span').textContent = t;
+      b.addEventListener('click', () => { if (!online) { toast('No internet connection', 'err'); return; } messageInput.value = t; sendMessage(); });
+      box.appendChild(b);
+    });
+  }
+  setInterval(() => renderChips(false), 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderChips(false); });
+  renderChips(true);
 
   /* ============================================================
      INIT
      ============================================================ */
   applyTheme();
-  $('modelBadge').textContent = getModel();
+  updateBadge();
   updateOnline();
   loadState();
   if (chats.length === 0) createNewChat();
+  armWake();
 </script>
 </body>
 </html>
