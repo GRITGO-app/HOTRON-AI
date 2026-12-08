@@ -460,7 +460,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">  
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">    
 </head>
 <body>
 
@@ -519,7 +519,7 @@
         <div class="empty-state" id="emptyState">
           <div class="logo-wrap"><svg class="empty-state-logo"><use href="#zlogo"/></svg></div>
           <div class="greet" id="greet"></div>
-          <h3 class="hero"><span class="hero-hi">Hey there.</span>
+          <h3 class="hero"><span class="hero-hi">Hello Sir.</span>
            
             <span class="hero-sub">How can I assist you?</span></h3>
           
@@ -2084,7 +2084,7 @@ function renderAssistantContent(bubble, msg) {
   }
   function greeting() {
     const h = new Date().getHours();
-    const [txt, icon] = h < 5 ? ['Good night', icons.moon] : h < 12 ? ['Good morning', icons.sun] : h < 17 ? ['Good afternoon', icons.sun] : h < 21 ? ['Good evening', icons.moon] : ['Good night', icons.moon];
+    const [txt, icon] = h < 5 ? ['Good night sir', icons.moon] : h < 12 ? ['Good morning sir', icons.sun] : h < 17 ? ['Good afternoon sir', icons.sun] : h < 21 ? ['Good evening sir', icons.moon] : ['Good night sir', icons.moon];
     $('greet').innerHTML = icon + '<span>' + txt + '</span>';
   }
 
@@ -2690,6 +2690,15 @@ function buildSettings() {
     sec(icons.user, 'Personalize',
       `<div class="set-block"><div class="set-label">Your name</div><input class="field" id="nameIn" type="text" maxlength="40" placeholder="What should Vexa call you?"></div>
        <div class="set-block"><div class="set-label">Custom instructions</div><textarea class="field" id="instrIn" maxlength="1200" placeholder="Example: Explain things like I am a beginner."></textarea></div>`) +
+    sec(icons.key, 'API Configuration', 
+  `<div class="set-block">
+     <div class="set-label">OpenRouter API Key</div>
+     <div class="key-row">
+       <input class="field" id="orKeyIn" type="password" autocomplete="off" placeholder="Paste Key">
+       <button class="act" id="saveKeyBtn" style="width:auto; padding:0 16px; border-radius:12px; font-weight:600; color:var(--accent);">Save</button>
+     </div>
+     <div class="set-note">Your key is saved locally on this device. For security, it will be hidden after saving. If the key is invalid, it will not work.</div>
+   </div>`) +
     sec(icons.bulb, 'About VEXA', 
       `<div class="set-block" style="text-align:center; padding: 20px 14px;">
          <svg style="width:40px;height:56px;color:var(--accent);margin-bottom:10px;filter:drop-shadow(0 4px 12px color-mix(in srgb,var(--accent) 40%,transparent));"><use href="#zlogo"/></svg>
@@ -2726,7 +2735,39 @@ function buildSettings() {
   // API Key bind বাদ দেওয়া হলো
   const bind = (id, key) => { const el = $(id); if(el) { el.value = settings[key] || ''; el.addEventListener('input', () => { settings[key] = el.value; saveSettings(); }); } };
   bind('nameIn', 'userName'); bind('instrIn', 'customInstr'); bind('wakeIn', 'wakeReply');
+// API Key Save এবং Hide করার লজিক
+const keyInput = $('orKeyIn');
+const saveBtn = $('saveKeyBtn');
 
+// ইনপুট বক্সে আগের Key থাকলে সেটা ডট আকারে দেখাবে
+if (keyInput) {
+  keyInput.value = settings.orKey || '';
+  let hideTimer;
+  
+  // Save বাটনে ক্লিক করলে
+  saveBtn.addEventListener('click', () => {
+    settings.orKey = keyInput.value.trim();
+    saveSettings();
+    toast('API Key saved successfully!', 'ok');
+    
+    // ১ মিনিট পর Key গায়েব করে দেওয়ার টাইমার
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      if (keyInput) {
+        keyInput.value = '••••••••••••••••••••';
+        keyInput.type = 'text';
+      }
+    }, 60000); // ৬০,০০০ মিলিসেকেন্ড = ১ মিনিট
+    
+    // ইউজার যদি আবার ইনপুট বক্সে ক্লিক করে, তবে আগের Key ফিরে আসবে
+    keyInput.addEventListener('focus', function onFocus() {
+      clearTimeout(hideTimer);
+      keyInput.type = 'password';
+      keyInput.value = settings.orKey || '';
+      keyInput.removeEventListener('focus', onFocus);
+    });
+  });
+}
   $('actExportAll').addEventListener('click', () => {
     if (!chats.some(c => c.messages.length)) { toast('No chats to export', 'info'); return; }
     openExport({ all: true, title: 'All chats', messages: chats.flatMap(c => c.messages) });
@@ -3589,7 +3630,7 @@ async function applyHabitTags(text) {
 
   refreshPickBtns();
 })();
-</script>  
+</script>    
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
