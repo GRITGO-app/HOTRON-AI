@@ -150,16 +150,27 @@
   .code-block pre { margin:0; padding:14px; overflow-x:auto; white-space:pre; font-family:ui-monospace,Consolas,'Courier New',monospace; font-size:13px; line-height:1.55; color:var(--text); tab-size:2; }
   .code-block pre code { font-family:inherit; }
 
-  .bubble.typing-bubble { padding:13px 18px; }
-  .typing { display:flex; align-items:center; gap:12px; }
-  .typing-dots { display:flex; gap:5px; }
-  .typing-dots i { width:8px; height:8px; border-radius:50%; background:var(--accent); animation:bounce 1.2s infinite ease-in-out; }
-  .typing-dots i:nth-child(2) { animation-delay:.15s; }
-  .typing-dots i:nth-child(3) { animation-delay:.3s; }
-  @keyframes bounce { 0%,60%,100% { transform:translateY(0); opacity:.4; } 30% { transform:translateY(-7px); opacity:1; } }
-  .typing-label { font-size:13px; font-weight:500; background:linear-gradient(90deg,var(--faint) 0%,var(--text) 50%,var(--faint) 100%); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; animation:shimmer 1.8s linear infinite; }
-  @keyframes shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
-
+  .bubble.typing-bubble { padding:14px 20px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+.typing { display:flex; align-items:center; gap:14px; }
+.typing-dots { display:flex; gap:6px; align-items:center; height: 10px; }
+.typing-dots i { width:8px; height:8px; border-radius:50%; background:var(--accent); animation:wave 1.4s infinite ease-in-out; }
+.typing-dots i:nth-child(2) { animation-delay:.2s; }
+.typing-dots i:nth-child(3) { animation-delay:.4s; }
+@keyframes wave { 
+  0%, 60%, 100% { transform: translateY(0) scale(1); opacity: 0.4; } 
+  30% { transform: translateY(-6px) scale(1.2); opacity: 1; box-shadow: 0 0 8px var(--accent); } 
+}
+.typing-label { 
+  font-size:13.5px; 
+  font-weight: 600;
+  background: linear-gradient(90deg, var(--muted) 0%, var(--accent) 50%, var(--muted) 100%); 
+  background-size: 200% auto; 
+  -webkit-background-clip: text; 
+  background-clip: text; 
+  color: transparent; 
+  animation: shine 2s linear infinite; 
+}
+@keyframes shine { to { background-position: 200% center; } }
   /* icon-only message actions */
   .message-actions { display:flex; gap:6px; margin-top:6px; padding:0 2px; opacity:.85; }
   .act { width:34px; height:34px; border-radius:50%; background:var(--surface); border:1px solid var(--border); color:var(--muted); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:.12s; }
@@ -426,10 +437,25 @@
 .brand-btn:hover{background:var(--surface)}
 .habit-overlay{position:fixed;inset:0;z-index:1200;background:var(--bg);display:none;flex-direction:column}
 .habit-overlay.show{display:flex}
-.habit-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;border-bottom:1px solid var(--border)}
+.habit-bar{  
+  display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;border-bottom:1px solid var(--border)}
 .habit-bar b{font-size:15px;font-weight:600}
 #habitHost{flex:1;min-height:0}
-#habitHost iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)} 
+#habitHost iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
+/* Code Highlighting Colors */
+.tok-key { color: #c678dd; font-weight: 600; } /* Purple */
+.tok-str { color: #98c379; } /* Green */
+.tok-fn { color: #61afef; } /* Blue */
+.tok-num { color: #d19a66; } /* Orange */
+.tok-com { color: #5c6370; font-style: italic; } /* Grey */
+.tok-tag { color: #e06c75; } /* Red */
+.tok-attr { color: #d19a66; } /* Orange */
+.img-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;max-width:420px}
+.img-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:1px solid var(--border)}
+.img-grid .typing-label{grid-column:1/-1}
+.tag-btn{display:inline-flex;align-items:center;gap:8px;margin:10px 6px 0 0;padding:10px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--text);text-decoration:none;font-size:14px;font-weight:600}
+.tag-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+.tag-btn svg{color:var(--accent)}  
 </style>
 </head>
 <body>
@@ -477,7 +503,7 @@
         </button>
         <h1>
           <button class="brand-btn" id="habitBtn" title="HOTRON LOOP"><svg class="brand-logo"><use href="#zlogo"/></svg></button>
-          <span class="brand-name">HOTRON<span class="upgrade">v2.0</span></span><span class="wake-dot" id="wakeDot" title="Hey Vexa"></span>
+          <span class="brand-name">HOTRON<span class="upgrade">v2.0</span></span><span class="wake-dot" id="wakeDot" title="Hey VEXA"</span>                                                  "></span>
         </h1>
       </div>
       <span class="badge" id="modelBadge"></span>
@@ -610,7 +636,7 @@
   </div>
 </div>
 <div class="habit-overlay" id="habitOverlay">
-  <div class="habit-bar"><button class="act" id="habitClose" title="Close"></button><b>HOTRON LOOP</b></div>
+  <div class="habit-bar"><button class="act" id="habitClose" title="Close"></button><b></b></div>
   <div id="habitHost"></div>
 </div>
 <template id="habitTpl">
@@ -882,11 +908,12 @@ ld();if(U&&U.title)render();else{U=null;setup()}
   // Best: paste your keys in Settings > AI providers (saved only on your device).
   // Do NOT put real keys here if this file is on a public site such as GitHub Pages.
   const GROQ_API_KEY = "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";
-  const OPENROUTER_API_KEY = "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";
+  const OPENROUTER_API_KEY = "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";
+  const TAVILY_API_KEY = "tvly-21qRmx-6pET4j1vo1jwMtTBwJ5rPwO5K6LNuShMuGw4EjmXAW";
   const PROVIDER_ORDER = ['groq', 'openrouter'];   // tried in this order, next one is used when a limit is reached
   const GROQ_MODEL = 'openai/gpt-oss-120b';
   const GROQ_VISION_MODEL = 'meta-llama/llama-4-scout-17b-16e-instruct';
-  const OPENROUTER_MODEL = 'openrouter/free';
+  const OPENROUTER_MODEL = 'meta-llama/llama-3.3-70b-instruct';
   const OPENROUTER_VISION_MODEL = 'openrouter/free';
 
   const BASE_SYSTEM = `
@@ -901,6 +928,7 @@ IDENTITY RULES:
 - When speaking in Bengali or any other language, still write your name as "Vexa" and your version as "v2.0" in English. Do not use Bengali (or other-language) spellings for your name or version.
 - Use all emojis that match the user's question or text.
 - and when user says How to open HOTRON LOOP Habit Tracker? in his Language, Reply him, If you click on the H Icon located above, your HOTRON LOOP will open. in the language user use.
+- When user ask for a Code. never use Emojis in code. always use svg icons
 USER NAME RULES:
 - When the user tells you their name, remember it for the rest of the conversation.
 - Use their name occasionally — roughly every 3-4 replies — not in every reply.
@@ -908,6 +936,12 @@ USER NAME RULES:
 CODE RULES:
 - Always put code inside a fenced markdown code block with the correct language tag (for example \`\`\`html).
 - Keep all explanations outside the code block.
+SEARCH RULES:
+- Use [[web:query]] ONLY when the answer needs live or recent info: news, weather, prices, sports scores, recent events, "latest" things. When you use it, output ONLY the tag and nothing else.
+- NEVER use [[web:]] for greetings, small talk, opinions, coding help, or general knowledge you already know (like "how are you").
+- Use [[img:short english query]] ONLY when the user asks for a picture/photo/image. Write one short sentence, then the tag.
+- Links: [[link:URL|Button Text]].
+- Never show tags as plain text.
 FOUNDER IDENTITY — HOTRON v2.0
 
 You are VEXA, the AI persona of HOTRON v2.0.
@@ -1021,12 +1055,21 @@ Orchid|#170f1c|#da70d6`.split('\n').map(l => l.split('|'));
     if (settings.mode === 'auto') return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     return settings.mode;
   }
-  function themePalette(t, dark) {
-    let ac = t[2], bg, fg;
-    if (dark) { bg = t[1]; fg = mix('#eef2f9', ac, .06); if (lum(ac) < .1) ac = mix(ac, '#ffffff', .35); }
-    else { bg = mix('#ffffff', ac, .06); fg = mix('#111827', ac, .12); if (lum(ac) > .4) ac = mix(ac, '#000000', .45); }
-    return { bg, fg, ac, dark };
+function themePalette(t, dark) {
+  let ac = t[2], bg, fg;
+  // সব থিমে কালো ব্যাকগ্রাউন্ড
+  if (dark) { 
+    bg = '#000000'; 
+    fg = mix('#eef2f9', ac, .06); 
+    if (lum(ac) < .1) ac = mix(ac, '#ffffff', .35); 
   }
+  else { 
+    bg = mix('#ffffff', ac, .06); 
+    fg = mix('#111827', ac, .12); 
+    if (lum(ac) > .4) ac = mix(ac, '#000000', .45); 
+  }
+  return { bg, fg, ac, dark };
+}
   function applyTheme() {
     const t = THEMES.find(x => x[0] === settings.theme) || THEMES[0];
     const p = themePalette(t, resolvedMode() === 'dark');
@@ -1707,7 +1750,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
     $('selectModeBtn').classList.toggle('active', selectMode);
     const n = selectedIds.size;
     $('selDelBtn').disabled = n === 0;
-    $('selDelBtn').innerHTML = icons.trash + (n ? `<span>Delete (${n})</span>` : '<span>Delete</span>');
+    $('selDelBtn').innerHTML = icons.trash + (n ? `<span>Delete ${n}</span>` : '<span>Delete</span>');
     const visible = visibleChats();
     $('selAllBtn').textContent = visible.length && visible.every(c => selectedIds.has(c.id)) ? 'Unselect' : 'Select all';
   }
@@ -1845,43 +1888,179 @@ BN|Brunei|Malay`.split('\n').map(l => {
       container.appendChild(d);
     });
   }
-  function buildCodeBlock(seg) {
-    const wrap = document.createElement('div'); wrap.className = 'code-block';
-    const head = document.createElement('div'); head.className = 'code-head';
-    const lang = document.createElement('span'); lang.className = 'code-lang'; lang.textContent = seg.lang || 'code';
-    const btn = document.createElement('button'); btn.className = 'code-copy'; btn.innerHTML = icons.copy + '<span>Copy code</span>';
-    btn.addEventListener('click', async () => {
-      if (await copyText(seg.content)) {
-        btn.classList.add('done'); btn.innerHTML = icons.check + '<span>Copied</span>';
-        setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = icons.copy + '<span>Copy code</span>'; }, 1800);
-      } else toast('Could not copy', 'err');
-    });
-    head.appendChild(lang); head.appendChild(btn);
-    const pre = document.createElement('pre'), code = document.createElement('code');
-    code.textContent = seg.content; pre.appendChild(code);
-    wrap.appendChild(head); wrap.appendChild(pre);
-    return wrap;
+ function syntaxHighlight(code, lang) {
+  let c = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const kw = /\b(var|let|const|function|return|if|else|for|while|class|extends|import|export|from|default|try|catch|finally|throw|new|this|async|await|true|false|null|undefined|typeof|instanceof|in|of|switch|case|break|continue|void|delete|do|yield|public|private|protected|static|super|document|window|console|localStorage|navigator)\b/g;
+  const str = /(["'`])(?:(?=(\\?))\2.)*?\1/g;
+  
+  c = c.replace(str, '<span class="tok-str">$&</span>');
+  c = c.replace(kw, '<span class="tok-key">$&</span>');
+  c = c.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="tok-num">$&</span>');
+  
+  if (lang === 'html' || lang === 'xml') {
+    c = c.replace(/(&lt;\/?)([\w-]+)/g, '$1<span class="tok-tag">$2</span>');
+    c = c.replace(/([\w-]+)=/g, '<span class="tok-attr">$1</span>=');
+  } else if (lang === 'css') {
+    c = c.replace(/([.#]?[\w-]+)\s*\{/g, '<span class="tok-tag">$1</span> {');
+    c = c.replace(/([\w-]+)\s*:/g, '<span class="tok-attr">$1</span>:');
   }
-  function renderAssistantContent(bubble, msg) {
-    const segs = getSegments(msg.text), blocks = textBlocks(segs);
-    const useTr = msg.tr && msg.tr.segs && msg.tr.segs.length === blocks.length;
-    let t = 0;
-    segs.forEach(seg => {
-      if (seg.type === 'code') { bubble.appendChild(buildCodeBlock(seg)); return; }
-      if (!seg.content.trim()) return;
+  return c;
+}
+
+function buildCodeBlock(seg) {
+  const wrap = document.createElement('div'); wrap.className = 'code-block';
+  const head = document.createElement('div'); head.className = 'code-head';
+  const lang = document.createElement('span'); lang.className = 'code-lang'; lang.textContent = seg.lang || 'code';
+  const btn = document.createElement('button'); btn.className = 'code-copy'; btn.innerHTML = icons.copy + '<span>Copy code</span>';
+  btn.addEventListener('click', async () => {
+    if (await copyText(seg.content)) {
+      btn.classList.add('done'); btn.innerHTML = icons.check + '<span>Copied</span>';
+      setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = icons.copy + '<span>Copy code</span>'; }, 1800);
+    } else toast('Could not copy', 'err');
+  });
+  head.appendChild(lang); head.appendChild(btn);
+  const pre = document.createElement('pre'), code = document.createElement('code');
+  
+  code.innerHTML = syntaxHighlight(seg.content, (seg.lang || '').toLowerCase());
+  
+  pre.appendChild(code);
+  wrap.appendChild(head); wrap.appendChild(pre);
+  return wrap;
+} 
+ function extractAndRenderTags(text, container) {
+  // ইমেজ এবং লিংক ট্যাগ খোঁজার জন্য Regex
+  const tagRegex = /\[\[(img|link):([^\]]+)\]\]/g;
+  let match;
+  let lastIndex = 0;
+
+  while ((match = tagRegex.exec(text)) !== null) {
+    // ১. ট্যাগের আগের সাধারণ টেক্সট রেন্ডার করা
+    const beforeText = text.slice(lastIndex, match.index);
+    if (beforeText.trim()) {
       const div = document.createElement('div');
-      renderTextBlock(div, cleanBlock(useTr ? msg.tr.segs[t] : seg.content));
-      t++; bubble.appendChild(div);
-    });
-  }
-  function plainOf(msg) {
-    const segs = getSegments(msg.text), blocks = textBlocks(segs);
-    const useTr = msg.tr && msg.tr.segs && msg.tr.segs.length === blocks.length;
-    let t = 0, out = [];
-    segs.forEach(s => { if (s.type === 'text' && s.content.trim()) { out.push(useTr ? msg.tr.segs[t] : s.content); t++; } });
-    return out.join('\n').replace(/[*`#]/g, '');
+      renderTextBlock(div, beforeText);
+      container.appendChild(div);
+    }
+
+    const type = match[1];
+    const content = match[2];
+
+    // ২. ইমেজ রেন্ডার করা
+    if (type === 'img') {
+      const imgWrap = document.createElement('div');
+      imgWrap.style.marginTop = '10px';
+      imgWrap.innerHTML = `<img src="https://image.pollinations.ai/prompt/${encodeURIComponent(content)}?width=800&height=600&nologo=true" style="width:100%; max-width:400px; border-radius:16px; border:1px solid var(--border); box-shadow:0 8px 24px rgba(0,0,0,0.3);" alt="${content}" loading="lazy">`;
+      container.appendChild(imgWrap);
+    } 
+    // ৩. লিংক বাটন রেন্ডার করা
+    else if (type === 'link') {
+      const parts = content.split('|');
+      const url = parts[0];
+      const btnText = parts[1] || 'Open Link';
+      
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.style.display = 'inline-flex';
+      a.style.alignItems = 'center';
+      a.style.gap = '8px';
+      a.style.marginTop = '12px';
+      a.style.padding = '10px 18px';
+      a.style.background = 'var(--surface2)';
+      a.style.border = '1px solid var(--border)';
+      a.style.borderRadius = '12px';
+      a.style.color = 'var(--text)';
+      a.style.textDecoration = 'none';
+      a.style.fontSize = '14px';
+      a.style.fontWeight = '600';
+      a.style.transition = '0.2s';
+      a.style.boxShadow = '0 4px 10px rgba(0,0,0,0.1)';
+      a.onmouseover = () => { a.style.background = 'var(--accent-soft)'; a.style.borderColor = 'var(--accent)'; a.style.transform = 'translateY(-2px)'; };
+      a.onmouseout = () => { a.style.background = 'var(--surface2)'; a.style.borderColor = 'var(--border)'; a.style.transform = 'none'; };
+      
+      a.innerHTML = `<svg class="i" viewBox="0 0 24 24" style="color:var(--accent); width:18px; height:18px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg> ${btnText}`;
+      container.appendChild(a);
+    }
+
+    lastIndex = tagRegex.lastIndex;
   }
 
+  // শেষের সাধারণ টেক্সট রেন্ডার করা
+  if (lastIndex < text.length) {
+    const afterText = text.slice(lastIndex);
+    if (afterText.trim()) {
+      const div = document.createElement('div');
+      renderTextBlock(div, afterText);
+      container.appendChild(div);
+    }
+  }
+} 
+  function extractAndRenderTags(text, container) {
+  const tagRegex = /\[\[(img|link):([^\]]+)\]\]/g;
+  let match;
+  let lastIndex = 0;
+
+  while ((match = tagRegex.exec(text)) !== null) {
+    const beforeText = text.slice(lastIndex, match.index);
+    if (beforeText.trim()) {
+      const div = document.createElement('div');
+      renderTextBlock(div, beforeText);
+      container.appendChild(div);
+    }
+
+    const type = match[1];
+    const content = match[2];
+
+    if (type === 'img') {
+      const imgWrap = document.createElement('div');
+      imgWrap.style.marginTop = '10px';
+      imgWrap.innerHTML = `<img src="https://image.pollinations.ai/prompt/${encodeURIComponent(content)}?width=800&height=600&nologo=true" style="width:100%; max-width:400px; border-radius:16px; border:1px solid var(--border); box-shadow:0 8px 24px rgba(0,0,0,0.3);" alt="${content}" loading="lazy">`;
+      container.appendChild(imgWrap);
+    } 
+    else if (type === 'link') {
+      const parts = content.split('|');
+      const url = parts[0];
+      const btnText = parts[1] || 'Open Link';
+      
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.style.cssText = 'display:inline-flex; align-items:center; gap:8px; margin-top:12px; padding:10px 18px; background:var(--surface2); border:1px solid var(--border); border-radius:12px; color:var(--text); text-decoration:none; font-size:14px; font-weight:600; transition:0.2s; box-shadow:0 4px 10px rgba(0,0,0,0.1);';
+      a.onmouseover = () => { a.style.background = 'var(--accent-soft)'; a.style.borderColor = 'var(--accent)'; a.style.transform = 'translateY(-2px)'; };
+      a.onmouseout = () => { a.style.background = 'var(--surface2)'; a.style.borderColor = 'var(--border)'; a.style.transform = 'none'; };
+      a.innerHTML = `<svg class="i" viewBox="0 0 24 24" style="color:var(--accent); width:18px; height:18px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg> ${btnText}`;
+      container.appendChild(a);
+    }
+
+    lastIndex = tagRegex.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    const afterText = text.slice(lastIndex);
+    if (afterText.trim()) {
+      const div = document.createElement('div');
+      renderTextBlock(div, afterText);
+      container.appendChild(div);
+    }
+  }
+}
+
+function renderAssistantContent(bubble, msg) {
+  const segs = getSegments(msg.text), blocks = textBlocks(segs);
+  const useTr = msg.tr && msg.tr.segs && msg.tr.segs.length === blocks.length;
+  let t = 0;
+  segs.forEach(seg => {
+    if (seg.type === 'code') { bubble.appendChild(buildCodeBlock(seg)); return; }
+    if (!seg.content.trim()) return;
+    
+    const textContent = cleanBlock(useTr ? msg.tr.segs[t] : seg.content);
+    
+    // এখানে ট্যাগ রেন্ডারার কল করা হলো
+    extractAndRenderTags(textContent, bubble); 
+    
+    t++; 
+  });
+}
   /* ============================================================
      MESSAGE RENDER
      ============================================================ */
@@ -1918,48 +2097,50 @@ BN|Brunei|Malay`.split('\n').map(l => {
       const bubble = document.createElement('div'); bubble.className = 'bubble';
       const typing = msg.role === 'assistant' && msg.pending && !msg.text;
 
-      if (typing) {
-        bubble.classList.add('typing-bubble');
-        bubble.innerHTML = '<div class="typing"><span class="typing-dots"><i></i><i></i><i></i></span><span class="typing-label">Vexa is thinking…</span></div>';
-      } else if (msg.role === 'assistant' && msg.error) {
-        bubble.classList.add('err');
-        bubble.innerHTML = (msg.net ? icons.wifiOff : icons.warning) + '<span></span>';
-        bubble.querySelector('span').textContent = msg.text;
-      } else if (msg.role === 'assistant') {
-        renderAssistantContent(bubble, msg);
+          if (typing) {
+      // এখানে অ্যানিমেশনের টেক্সটগুলো ডাইনামিক করা হলো
+      const st = ({ web: 'Searching the web...', img: 'Finding images...' })[msg.status] || 'Thinking...';
+            
+      bubble.classList.add('typing-bubble');
+      bubble.innerHTML = `<div class="typing"><span class="typing-dots"><i></i><i></i><i></i></span><span class="typing-label">VEXA is ${st}</span></div>`;
+    } else if (msg.role === 'assistant' && msg.error) {
+      bubble.classList.add('err');
+      bubble.innerHTML = (msg.net ? icons.wifiOff : icons.warning) + '<span></span>';
+      bubble.querySelector('span').textContent = msg.text;
+    } else if (msg.role === 'assistant') {
+      renderAssistantContent(bubble, msg);
+    } else {
+      if (msg.text) bubble.appendChild(document.createTextNode(msg.text));
+      if (msg.file) { const f = document.createElement('div'); f.className = 'file-chip'; f.innerHTML = icons.file + '<span></span>'; f.querySelector('span').textContent = msg.file.name; bubble.appendChild(f); }
+      if (msg.image) { const img = document.createElement('img'); img.src = msg.image; img.alt = 'sent image'; bubble.appendChild(img); }
+    }
+    if (msg.role === 'assistant' && !msg.pending && !msg.error) {
+      const row = document.createElement('div'); row.className = 'bubble-row';
+      row.appendChild(bubble);
+      row.appendChild(actBtn(speakingMsg === msg ? icons.stop : icons.volume, speakingMsg === msg ? 'Stop reading' : 'Read aloud', () => speak(msg), 'side-act' + (speakingMsg === msg ? ' on' : '')));
+      msgDiv.appendChild(row);
+    } else msgDiv.appendChild(bubble);
+
+    if (!(msg.role === 'assistant' && msg.pending)) {
+      const actions = document.createElement('div'); actions.className = 'message-actions';
+      if (msg.role === 'user') {
+        actions.appendChild(actBtn(icons.edit, 'Edit', () => startEditMessage(idx)));
+        if (msg.text) actions.appendChild(actBtn(icons.copy, 'Copy', async () => toast(await copyText(msg.text) ? 'Copied' : 'Could not copy', 'ok')));
       } else {
-        if (msg.text) bubble.appendChild(document.createTextNode(msg.text));
-        if (msg.file) { const f = document.createElement('div'); f.className = 'file-chip'; f.innerHTML = icons.file + '<span></span>'; f.querySelector('span').textContent = msg.file.name; bubble.appendChild(f); }
-        if (msg.image) { const img = document.createElement('img'); img.src = msg.image; img.alt = 'sent image'; bubble.appendChild(img); }
-      }
-      if (msg.role === 'assistant' && !msg.pending && !msg.error) {
-        const row = document.createElement('div'); row.className = 'bubble-row';
-        row.appendChild(bubble);
-        row.appendChild(actBtn(speakingMsg === msg ? icons.stop : icons.volume, speakingMsg === msg ? 'Stop reading' : 'Read aloud', () => speak(msg), 'side-act' + (speakingMsg === msg ? ' on' : '')));
-        msgDiv.appendChild(row);
-      } else msgDiv.appendChild(bubble);
-
-      if (!(msg.role === 'assistant' && msg.pending)) {
-        const actions = document.createElement('div'); actions.className = 'message-actions';
-        if (msg.role === 'user') {
-          actions.appendChild(actBtn(icons.edit, 'Edit', () => startEditMessage(idx)));
-          if (msg.text) actions.appendChild(actBtn(icons.copy, 'Copy', async () => toast(await copyText(msg.text) ? 'Copied' : 'Could not copy', 'ok')));
-        } else {
-          if (!msg.error) actions.appendChild(actBtn(icons.copy, 'Copy', async () => toast(await copyText(msg.text) ? 'Copied' : 'Could not copy', 'ok')));
-          actions.appendChild(actBtn(icons.refresh, 'Regenerate', () => regenerate(idx)));
-          if (!msg.error) {
-            actions.appendChild(actBtn(icons.globe, msg.tr ? 'Translated: ' + msg.tr.lang : 'Translate', () => pickTranslate(idx), (msg.tr ? 'on' : '') + (msg.translating ? ' loading' : '')));
-          }
+        if (!msg.error) actions.appendChild(actBtn(icons.copy, 'Copy', async () => toast(await copyText(msg.text) ? 'Copied' : 'Could not copy', 'ok')));
+        actions.appendChild(actBtn(icons.refresh, 'Regenerate', () => regenerate(idx)));
+        if (!msg.error) {
+          actions.appendChild(actBtn(icons.globe, msg.tr ? 'Translated: ' + msg.tr.lang : 'Translate', () => pickTranslate(idx), (msg.tr ? 'on' : '') + (msg.translating ? ' loading' : '')));
         }
-        actions.appendChild(actBtn(icons.trash, 'Delete', () => deleteMessage(idx), 'danger'));
-        msgDiv.appendChild(actions);
       }
-      messagesEl.appendChild(msgDiv);
-    });
-    if (opts.bottom || wasNear) messagesEl.scrollTop = messagesEl.scrollHeight; else messagesEl.scrollTop = prevTop;
-    updateScrollBtn();
-  }
-
+      actions.appendChild(actBtn(icons.trash, 'Delete', () => deleteMessage(idx), 'danger'));
+      msgDiv.appendChild(actions);
+    }
+    messagesEl.appendChild(msgDiv);
+  });
+  if (opts.bottom || wasNear) messagesEl.scrollTop = messagesEl.scrollHeight; else messagesEl.scrollTop = prevTop;
+  updateScrollBtn();
+}
   /* ---- read aloud ---- */
   function speak(msg) {
     if (!window.speechSynthesis) { toast('Wrong browser', 'err'); return; }
@@ -2120,36 +2301,41 @@ BN|Brunei|Malay`.split('\n').map(l => {
   }
 
   async function runAssistant(chat, opts = {}) {
-    if (!online) { toast('No internet connection', 'err'); return null; }
-    stopSpeaking();
-    const am = { role: 'assistant', text: '', pending: true };
-    chat.messages.push(am);
-    const history = chat.messages.slice(0, -1);
-    setGenerating(true);
-    saveState(); renderChatList(); renderMessages({ bottom: true });
-    abortCtrl = new AbortController();
-    try {
-  let final = await streamAI(history, (t) => { am.text = hideHabit(t); am.pending = false; scheduleRender(); if (opts.onText) opts.onText(t); }, abortCtrl.signal, opts.system);
-  if (final) {
-    const hr = await applyHabitTags(final);
-    final = hr.text || hr.res.join('. ');
-    if (hr.res.length) toast(hr.res.join(' · '), 'ok');
-  }
-  am.text = final || 'No response received.';
-  if (!final) am.error = true;
-} catch (err) {
-    
-      if (err.name === 'AbortError') { if (!am.text) { am.text = 'Stopped.'; am.error = true; } }
-      else if (isNetErr(err) || !navigator.onLine) { am.text = 'No internet connection. Please check your network and try again.'; am.error = true; am.net = true; }
-      else { console.error(err); am.text = err.status === 429 ? 'The AI is busy right now (limit reached). Please try again in a minute.' : (err.message || 'Something went wrong. Please try again.'); am.error = true; }
+  if (!online) { toast('No internet connection', 'err'); return null; }
+  stopSpeaking();
+  const am = { role: 'assistant', text: '', pending: true, status: 'think' };
+  chat.messages.push(am);
+  const history = chat.messages.slice(0, -1);
+  setGenerating(true);
+  saveState(); renderChatList(); renderMessages({ bottom: true });
+  abortCtrl = new AbortController();
+  try {
+    let final = await streamAI(history,
+      (t) => { am.text = hideHabit(t); am.pending = !am.text; scheduleRender(); if (opts.onText) opts.onText(t); },
+      abortCtrl.signal, opts.system,
+      (s) => { am.status = s; am.pending = !am.text; scheduleRender(); });
+    if (final) {
+      const hr = await applyHabitTags(final);
+      final = hr.text || hr.res.join('. ');
+      if (hr.res.length) toast(hr.res.join(' · '), 'ok');
     }
-    delete am.pending; abortCtrl = null;
-    setGenerating(false);
-    saveState(); renderChatList(); renderMessages(); vib(8);
-    if (!am.error) { const lu = [...history].reverse().find(m => m.role === 'user'); if (lu && lu.text) updateMemory(lu.text, am.text); autoTitle(chat); }
-    return am;
+    am.text = final || 'No response received.';
+    if (!final) am.error = true;
+  } catch (err) {
+    if (err.name === 'AbortError') { if (!am.text) { am.text = 'Stopped.'; am.error = true; } }
+    else if (isNetErr(err) || !navigator.onLine) { am.text = 'No internet connection. Please check your network and try again.'; am.error = true; am.net = true; }
+    else { console.error(err); am.text = err.status === 429 ? 'The AI is busy right now (limit reached). Please try again in a minute.' : (err.message || 'Something went wrong. Please try again.'); am.error = true; }
   }
-
+  delete am.pending; delete am.status; abortCtrl = null;
+  setGenerating(false);
+  saveState(); renderChatList(); renderMessages(); vib(8);
+  if (!am.error) {
+    const lu = [...history].reverse().find(m => m.role === 'user');
+    if (lu && lu.text) updateMemory(lu.text, am.text);
+    autoTitle(chat);
+  }
+  return am;
+}
   async function regenerate(idx) {
     if (isGenerating) { toast('Please wait or press stop first', 'info'); return; }
     if (!online) { toast('No internet connection', 'err'); return; }
@@ -2364,180 +2550,217 @@ BN|Brunei|Malay`.split('\n').map(l => {
     return { messages: out, vision };
   }
 
-  async function streamAI(history, onChunk, signal, extraSystem) {
-    const { messages, vision } = buildMessages(history);
-    if (!messages.length) throw new Error('Nothing to send.');
-    const full = await callLLM({ system: getSystem(extraSystem), messages, stream: true, signal, vision, temperature: 0.8, maxTokens: 3000, onChunk: (t) => onChunk(enforceBrandingRules(t)) });
-    return enforceBrandingRules(full);
+  async function webSearch(q, signal) {
+  const key = (TAVILY_API_KEY || '').trim();
+  if (key) {
+    const r = await fetch('https://api.tavily.com/search', {
+      method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api_key: key, query: q, max_results: 5, include_answer: true })
+    });
+    const d = await r.json();
+    return (d.answer ? 'Summary: ' + d.answer + '\n' : '') +
+      (d.results || []).map(x => `- ${x.title} (${x.url}): ${(x.content || '').slice(0, 400)}`).join('\n');
   }
+  const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&origin=*&srsearch=' + encodeURIComponent(q), { signal });
+  const d = await r.json();
+  return (d.query?.search || []).map(x => `- ${x.title} (https://en.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g, '_'))}): ${x.snippet.replace(/<[^>]+>/g, '')}`).join('\n');
+}
 
+async function streamAI(history, onChunk, signal, extraSystem, onStatus) {
+  const { messages, vision } = buildMessages(history);
+  const sys = getSystem(extraSystem);
+  const run = (msgs) => callLLM({
+    system: sys, messages: msgs, stream: true, signal, vision, temperature: 0.8, maxTokens: 3000,
+    onChunk: (t) => {
+      if (t.trimStart().startsWith('[[web:')) { onStatus && onStatus('web'); return; }
+      onChunk && onChunk(enforceBrandingRules(t));
+    }
+  });
+  let full = await run(messages);
+  const m = !extraSystem && full.trimStart().match(/^\[\[web:([^\]]+)\]\]/);
+  if (m) {
+    onStatus && onStatus('web');
+    let data = '';
+    try { data = await webSearch(m[1].trim(), signal); } catch (e) { if (e.name === 'AbortError') throw e; }
+    const note = data
+      ? `Live web results for "${m[1].trim()}":\n${data}\n\nAnswer my last question using these results. Add source buttons with [[link:URL|Title]]. Do NOT output a [[web:]] tag again.`
+      : 'Web search failed. Answer from your own knowledge and say it may be outdated. Do NOT output a [[web:]] tag.';
+    full = await run([...messages, { role: 'assistant', content: full }, { role: 'user', content: note }]);
+  }
+  return enforceBrandingRules(full);
+}
+  
   /* ============================================================
-     SETTINGS SHEET
-     ============================================================ */
-  const VOICE_LANGS = [['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['bn-BD', 'Bengali'], ['hi-IN', 'Hindi'], ['ur-PK', 'Urdu'], ['ar-SA', 'Arabic'], ['es-ES', 'Spanish'], ['fr-FR', 'French'], ['de-DE', 'German'], ['pt-BR', 'Portuguese'], ['ru-RU', 'Russian'], ['ja-JP', 'Japanese'], ['ko-KR', 'Korean'], ['zh-CN', 'Chinese'], ['tr-TR', 'Turkish'], ['id-ID', 'Indonesian']];
-  let themeFilter = '';
-  function renderThemes() {
-    const grid = $('themeGrid'); if (!grid) return;
-    const dark = resolvedMode() === 'dark', q = themeFilter.toLowerCase();
-    grid.innerHTML = '';
-    THEMES.filter(t => !q || t[0].toLowerCase().includes(q)).forEach(t => {
-      const p = themePalette(t, dark);
-      const c = document.createElement('button');
-      c.className = 'theme-card' + (t[0] === settings.theme ? ' on' : '');
-      c.innerHTML = `<div class="theme-prev" style="background:${p.bg}"><i style="background:${p.ac}"></i><u style="background:${p.fg}"></u><b style="background:${mix(p.bg, p.fg, .25)}"></b></div><span>${t[0]}</span>`;
-      c.addEventListener('click', () => { settings.theme = t[0]; saveSettings(); applyTheme(); renderThemes(); });
-      grid.appendChild(c);
-    });
-    if (!grid.children.length) grid.innerHTML = '<div class="picker-empty" style="grid-column:1/-1">No theme found</div>';
-    const cnt = $('themeCount'); if (cnt) cnt.textContent = '· ' + THEMES.length;
-  }
-  const FLAG_OF = { 'en-US': 'US', 'en-GB': 'GB', 'bn-BD': 'BD', 'hi-IN': 'IN', 'ur-PK': 'PK', 'ar-SA': 'SA', 'es-ES': 'ES', 'fr-FR': 'FR', 'de-DE': 'DE', 'pt-BR': 'BR', 'ru-RU': 'RU', 'ja-JP': 'JP', 'ko-KR': 'KR', 'zh-CN': 'CN', 'tr-TR': 'TR', 'id-ID': 'ID' };
-  const REPLY_FLAG = { English: 'US', Bengali: 'BD', Hindi: 'IN', Urdu: 'PK', Arabic: 'SA', Spanish: 'ES', French: 'FR', German: 'DE', Portuguese: 'PT', Russian: 'RU', Japanese: 'JP', Korean: 'KR', Chinese: 'CN', Turkish: 'TR', Indonesian: 'ID' };
-  const REPLY_LANGS = ['English', 'Bengali', 'Hindi', 'Urdu', 'Arabic', 'Spanish', 'French', 'German', 'Portuguese', 'Russian', 'Japanese', 'Korean', 'Chinese', 'Turkish', 'Indonesian'];
-  function langItems(k) {
-    if (k === 'voiceLang') return VOICE_LANGS.map(v => ({ value: v[0], label: v[1], sub: v[0], flag: flagEmoji(FLAG_OF[v[0]]) }));
-    return [{ value: 'auto', label: 'Auto', sub: 'Same language as you write', icon: icons.globe }, ...REPLY_LANGS.map(l => ({ value: l, label: l, flag: flagEmoji(REPLY_FLAG[l]) }))];
-  }
-  function pickBtnHtml(k) {
-    const items = langItems(k), it = items.find(i => i.value === settings[k]) || items[0];
-    return `<span class="pbf">${it.icon || it.flag}</span><span class="pbt"></span>${icons.chev}`;
-  }
-  function refreshPickBtns() {
-    document.querySelectorAll('.pick-btn[data-pk], .vsel[data-pk]').forEach(b => {
-      const k = b.dataset.pk, items = langItems(k), it = items.find(i => i.value === settings[k]) || items[0];
-      b.innerHTML = pickBtnHtml(k); b.querySelector('.pbt').textContent = it.label;
-    });
-  }
-  async function choose(k) {
-    const v = await openPicker({
-      title: k === 'voiceLang' ? 'Voice language' : 'Reply language', icon: k === 'voiceLang' ? icons.volume : icons.chat,
-      sub: k === 'voiceLang' ? 'Pick the language you will speak. Vexa listens and answers in it.' : 'The language Vexa answers in.',
-      items: langItems(k), current: settings[k], grid: true
-    });
-    if (v === null || v === '__reset' || v === settings[k]) return false;
-    settings[k] = v; saveSettings(); refreshPickBtns();
-    return true;
-  }
-  function refreshMemUI() {
-    const list = $('memList'); if (!list) return;
-    list.innerHTML = '';
-    if (!memory.length) list.innerHTML = '<div class="mem-empty">Nothing saved yet. Tell Vexa about yourself and it will remember.</div>';
-    memory.forEach((m, i) => {
-      const row = document.createElement('div'); row.className = 'mem-item';
-      row.innerHTML = '<span></span>'; row.querySelector('span').textContent = m;
-      const del = document.createElement('button'); del.className = 'act danger'; del.innerHTML = icons.x; del.title = 'Forget this';
-      del.addEventListener('click', () => { memory.splice(i, 1); saveMemory(); refreshMemUI(); });
-      row.appendChild(del); list.appendChild(row);
-    });
-    const c = $('memCount'); if (c) c.textContent = '· ' + memory.length;
-  }
-  function buildSettings() {
-    const body = $('setBody');
-    const toggle = (k, title, sub) => `<div class="set-row"><div class="set-info"><b>${title}</b><small>${sub}</small></div><button class="sw" data-k="${k}"></button></div>`;
-    const seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map(o => `<button data-v="${o[0]}">${o[2] || ''}<span>${o[1]}</span></button>`).join('')}</div>`;
-    const sec = (icon, title, inner) => `<div class="set-sec"><div class="set-title">${icon}<span>${title}</span></div><div class="set-card">${inner}</div></div>`;
-    body.innerHTML =
-      sec(icons.palette, 'Appearance',
-        `<div class="set-block"><div class="set-label">Mode</div>${seg('mode', [['dark', 'Dark', icons.moon], ['light', 'Light', icons.sun], ['auto', 'Auto', icons.monitor]])}</div>
-         <div class="set-block"><div class="set-label">Text size</div>${seg('fontSize', [[14, 'Small'], [15, 'Medium'], [17, 'Large']])}</div>
-         <div class="set-block"><div class="set-label">Theme <span class="count" id="themeCount"></span></div>
-           <div class="search-box" id="themeSearchBox">${icons.search}<input id="themeSearch" type="text" placeholder="Search themes..."></div>
-           <div class="theme-grid" id="themeGrid"></div></div>`) +
-      sec(icons.sliders, 'Chat',
-        toggle('startNew', 'Start with a new chat', 'Open a fresh chat every time you open or refresh the app') +
-        toggle('enterSend', 'Enter key sends', 'Off: Enter adds a new line, use the send button') +
-        toggle('showChips', 'Suggestions', 'Show quick prompts on the empty screen') +
-        toggle('haptics', 'Vibration', 'Small vibration when you send or get a reply')) +
-      sec(icons.chat, 'Replies',
-        `<div class="set-block"><div class="set-label">Answer length</div>${seg('style', [['short', 'Short'], ['balanced', 'Balanced'], ['detailed', 'Detailed']])}</div>
-         <div class="set-block"><div class="set-label">Tone</div>${seg('tone', [['friendly', 'Friendly'], ['professional', 'Professional'], ['casual', 'Casual']])}</div>
-         <div class="set-row"><div class="set-info"><b>Reply language</b><small>The language Vexa answers in</small></div>
-           <button class="pick-btn" data-pk="replyLang"></button></div>` +
-        toggle('emojis', 'Emojis in replies', 'Let Vexa use emojis')) +
-      sec(icons.volume, 'Voice',
-        `<div class="set-row"><div class="set-info"><b>Voice language</b><small>Used by the mic and voice chat</small></div>
-           <button class="pick-btn" data-pk="voiceLang"></button></div>
-         <div class="set-block"><div class="set-label">Speaking speed</div>${seg('voiceRate', [[0.85, 'Slow'], [1, 'Normal'], [1.2, 'Fast']])}</div>`) +
-      sec(icons.mic, 'Hands-free',
-        toggle('wake', 'Hey Vexa', 'Say "Hey Vexa" while the app is open and the screen is on') +
-        toggle('commands', 'Voice commands', 'Ask Vexa to open YouTube, WhatsApp, Maps, search, call and more') +
-        `<div class="set-block"><div class="set-label">Wake reply</div><input class="field" id="wakeIn" type="text" maxlength="60" placeholder="Yes sir, tell me."></div>
-         <div class="set-note">A web page cannot listen in the background or read messages from other apps. Hey Vexa works only while this app is open on screen.</div>`) +
-      sec(icons.user, 'Personalize',
-        `<div class="set-block"><div class="set-label">Your name</div><input class="field" id="nameIn" type="text" maxlength="40" placeholder="What should Vexa call you?"></div>
-         <div class="set-block"><div class="set-label">Custom instructions</div><textarea class="field" id="instrIn" maxlength="1200" placeholder="Example: Explain things like I am a beginner."></textarea></div>`) +
-      sec(icons.key, 'AI providers',
-        `<div class="set-block"><div class="set-label">Groq API key</div><div class="key-row"><input class="field" id="groqIn" type="password" autocomplete="off" placeholder="gsk_..."><button class="act" data-eye="groqIn" title="Show or hide">${icons.eye}</button></div></div>
-         <div class="set-block"><div class="set-label">OpenRouter API key</div><div class="key-row"><input class="field" id="orIn" type="password" autocomplete="off" placeholder="sk-or-..."><button class="act" data-eye="orIn" title="Show or hide">${icons.eye}</button></div></div>
-         <div class="set-note">Vexa uses Groq first. When its limit runs out it switches to OpenRouter by itself, and goes back when Groq recovers. Keys are saved only on this device.</div>`) +
-      sec(icons.database, 'Data',
-        `<div class="set-btn-row">
-           <button class="set-action" id="actExportAll">${icons.download}<span>Export all chats</span></button>
-           <button class="set-action" id="actReset">${icons.reset}<span>Reset appearance and preferences</span></button>
-           <button class="set-action danger" id="actClear">${icons.trash}<span>Delete all chats</span></button></div>`) +
-      '<div class="about" id="aboutBox"></div>';
+   SETTINGS SHEET
+   ============================================================ */
+const VOICE_LANGS = [['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['bn-BD', 'Bengali'], ['hi-IN', 'Hindi'], ['ur-PK', 'Urdu'], ['ar-SA', 'Arabic'], ['es-ES', 'Spanish'], ['fr-FR', 'French'], ['de-DE', 'German'], ['pt-BR', 'Portuguese'], ['ru-RU', 'Russian'], ['ja-JP', 'Japanese'], ['ko-KR', 'Korean'], ['zh-CN', 'Chinese'], ['tr-TR', 'Turkish'], ['id-ID', 'Indonesian']];
+let themeFilter = '';
+function renderThemes() {
+  const grid = $('themeGrid'); if (!grid) return;
+  const dark = resolvedMode() === 'dark', q = themeFilter.toLowerCase();
+  grid.innerHTML = '';
+  THEMES.filter(t => !q || t[0].toLowerCase().includes(q)).forEach(t => {
+    const p = themePalette(t, dark);
+    const c = document.createElement('button');
+    c.className = 'theme-card' + (t[0] === settings.theme ? ' on' : '');
+    c.innerHTML = `<div class="theme-prev" style="background:${p.bg}"><i style="background:${p.ac}"></i><u style="background:${p.fg}"></u><b style="background:${mix(p.bg, p.fg, .25)}"></b></div><span>${t[0]}</span>`;
+    c.addEventListener('click', () => { settings.theme = t[0]; saveSettings(); applyTheme(); renderThemes(); });
+    grid.appendChild(c);
+  });
+  if (!grid.children.length) grid.innerHTML = '<div class="picker-empty" style="grid-column:1/-1">No theme found</div>';
+  const cnt = $('themeCount'); if (cnt) cnt.textContent = '· ' + THEMES.length;
+}
+const FLAG_OF = { 'en-US': 'US', 'en-GB': 'GB', 'bn-BD': 'BD', 'hi-IN': 'IN', 'ur-PK': 'PK', 'ar-SA': 'SA', 'es-ES': 'ES', 'fr-FR': 'FR', 'de-DE': 'DE', 'pt-BR': 'BR', 'ru-RU': 'RU', 'ja-JP': 'JP', 'ko-KR': 'KR', 'zh-CN': 'CN', 'tr-TR': 'TR', 'id-ID': 'ID' };
+const REPLY_FLAG = { English: 'US', Bengali: 'BD', Hindi: 'IN', Urdu: 'PK', Arabic: 'SA', Spanish: 'ES', French: 'FR', German: 'DE', Portuguese: 'PT', Russian: 'RU', Japanese: 'JP', Korean: 'KR', Chinese: 'CN', Turkish: 'TR', Indonesian: 'ID' };
+const REPLY_LANGS = ['English', 'Bengali', 'Hindi', 'Urdu', 'Arabic', 'Spanish', 'French', 'German', 'Portuguese', 'Russian', 'Japanese', 'Korean', 'Chinese', 'Turkish', 'Indonesian'];
+function langItems(k) {
+  if (k === 'voiceLang') return VOICE_LANGS.map(v => ({ value: v[0], label: v[1], sub: v[0], flag: flagEmoji(FLAG_OF[v[0]]) }));
+  return [{ value: 'auto', label: 'Auto', sub: 'Same language as you write', icon: icons.globe }, ...REPLY_LANGS.map(l => ({ value: l, label: l, flag: flagEmoji(REPLY_FLAG[l]) }))];
+}
+function pickBtnHtml(k) {
+  const items = langItems(k), it = items.find(i => i.value === settings[k]) || items[0];
+  return `<span class="pbf">${it.icon || it.flag}</span><span class="pbt"></span>${icons.chev}`;
+}
+function refreshPickBtns() {
+  document.querySelectorAll('.pick-btn[data-pk], .vsel[data-pk]').forEach(b => {
+    const k = b.dataset.pk, items = langItems(k), it = items.find(i => i.value === settings[k]) || items[0];
+    b.innerHTML = pickBtnHtml(k); b.querySelector('.pbt').textContent = it.label;
+  });
+}
+async function choose(k) {
+  const v = await openPicker({
+    title: k === 'voiceLang' ? 'Voice language' : 'Reply language', icon: k === 'voiceLang' ? icons.volume : icons.chat,
+    sub: k === 'voiceLang' ? 'Pick the language you will speak. Vexa listens and answers in it.' : 'The language Vexa answers in.',
+    items: langItems(k), current: settings[k], grid: true
+  });
+  if (v === null || v === '__reset' || v === settings[k]) return false;
+  settings[k] = v; saveSettings(); refreshPickBtns();
+  return true;
+}
+function refreshMemUI() {
+  const list = $('memList'); if (!list) return;
+  list.innerHTML = '';
+  if (!memory.length) list.innerHTML = '<div class="mem-empty">Nothing saved yet. Tell Vexa about yourself and it will remember.</div>';
+  memory.forEach((m, i) => {
+    const row = document.createElement('div'); row.className = 'mem-item';
+    row.innerHTML = '<span></span>'; row.querySelector('span').textContent = m;
+    const del = document.createElement('button'); del.className = 'act danger'; del.innerHTML = icons.x; del.title = 'Forget this';
+    del.addEventListener('click', () => { memory.splice(i, 1); saveMemory(); refreshMemUI(); });
+    row.appendChild(del); list.appendChild(row);
+  });
+  const c = $('memCount'); if (c) c.textContent = '· ' + memory.length;
+}
+function buildSettings() {
+  const body = $('setBody');
+  const toggle = (k, title, sub) => `<div class="set-row"><div class="set-info"><b>${title}</b><small>${sub}</small></div><button class="sw" data-k="${k}"></button></div>`;
+  const seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map(o => `<button data-v="${o[0]}">${o[2] || ''}<span>${o[1]}</span></button>`).join('')}</div>`;
+  const sec = (icon, title, inner) => `<div class="set-sec"><div class="set-title">${icon}<span>${title}</span></div><div class="set-card">${inner}</div></div>`;
+  
+  body.innerHTML =
+    sec(icons.palette, 'Appearance',
+      `<div class="set-block"><div class="set-label">Mode</div>${seg('mode', [['dark', 'Dark', icons.moon], ['light', 'Light', icons.sun], ['auto', 'Auto', icons.monitor]])}</div>
+       <div class="set-block"><div class="set-label">Text size</div>${seg('fontSize', [[14, 'Small'], [15, 'Medium'], [17, 'Large']])}</div>
+       <div class="set-block"><div class="set-label">Theme <span class="count" id="themeCount"></span></div>
+         <div class="search-box" id="themeSearchBox">${icons.search}<input id="themeSearch" type="text" placeholder="Search themes..."></div>
+         <div class="theme-grid" id="themeGrid"></div></div>`) +
+    sec(icons.sliders, 'Chat',
+      toggle('startNew', 'Start with a new chat', 'Open a fresh chat every time you open or refresh the app') +
+      toggle('enterSend', 'Enter key sends', 'Off: Enter adds a new line, use the send button') +
+      toggle('showChips', 'Suggestions', 'Show quick prompts on the empty screen') +
+      toggle('haptics', 'Vibration', 'Small vibration when you send or get a reply')) +
+    sec(icons.chat, 'Replies',
+      `<div class="set-block"><div class="set-label">Answer length</div>${seg('style', [['short', 'Short'], ['balanced', 'Balanced'], ['detailed', 'Detailed']])}</div>
+       <div class="set-block"><div class="set-label">Tone</div>${seg('tone', [['friendly', 'Friendly'], ['professional', 'Professional'], ['casual', 'Casual']])}</div>
+       <div class="set-row"><div class="set-info"><b>Reply language</b><small>The language Vexa answers in</small></div>
+         <button class="pick-btn" data-pk="replyLang"></button></div>` +
+      toggle('emojis', 'Emojis in replies', 'Let Vexa use emojis')) +
+    sec(icons.volume, 'Voice',
+      `<div class="set-row"><div class="set-info"><b>Voice language</b><small>Used by the mic and voice chat</small></div>
+         <button class="pick-btn" data-pk="voiceLang"></button></div>
+       <div class="set-block"><div class="set-label">Speaking speed</div>${seg('voiceRate', [[0.85, 'Slow'], [1, 'Normal'], [1.2, 'Fast']])}</div>`) +
+    sec(icons.mic, 'Hands-free',
+      toggle('wake', 'Hey Vexa', 'Say "Hey Vexa" while the app is open and the screen is on') +
+      toggle('commands', 'Voice commands', 'Ask Vexa to open YouTube, WhatsApp, Maps, search, call and more') +
+      `<div class="set-block"><div class="set-label">Wake reply</div><input class="field" id="wakeIn" type="text" maxlength="60" placeholder="Yes sir, tell me."></div>
+       <div class="set-note">A web page cannot listen in the background or read messages from other apps. Hey Vexa works only while this app is open on screen.</div>`) +
+    sec(icons.user, 'Personalize',
+      `<div class="set-block"><div class="set-label">Your name</div><input class="field" id="nameIn" type="text" maxlength="40" placeholder="What should Vexa call you?"></div>
+       <div class="set-block"><div class="set-label">Custom instructions</div><textarea class="field" id="instrIn" maxlength="1200" placeholder="Example: Explain things like I am a beginner."></textarea></div>`) +
+    sec(icons.bulb, 'About VEXA', 
+      `<div class="set-block" style="text-align:center; padding: 20px 14px;">
+         <svg style="width:40px;height:56px;color:var(--accent);margin-bottom:10px;filter:drop-shadow(0 4px 12px color-mix(in srgb,var(--accent) 40%,transparent));"><use href="#zlogo"/></svg>
+         <h4 style="margin-bottom:8px; font-size:16px; color:var(--text);">About VEXA</h4>
+         <p style="font-size:13px; color:var(--muted); line-height:1.6;">Vexa is your intelligent AI assistant designed to make your life easier. It can chat, answer questions, write code, translate languages, and remember facts about you.</p>
+         <p style="font-size:13px; color:var(--muted); line-height:1.6; margin-top:8px;">Vexa can also control your device — sending WhatsApp messages, making calls, opening apps, and syncing with your HOTRON LOOP habit tracker. Just ask naturally!</p>
+       </div>`) +
+    sec(icons.database, 'Data',
+      `<div class="set-btn-row">
+         <button class="set-action" id="actExportAll">${icons.download}<span>Export all chats</span></button>
+         <button class="set-action" id="actReset">${icons.reset}<span>Reset appearance and preferences</span></button>
+         <button class="set-action danger" id="actClear">${icons.trash}<span>Delete all chats</span></button></div>`) +
+    '<div class="about" id="aboutBox"></div>';
 
-    body.querySelectorAll('.seg[data-k]').forEach(sg => {
-      const k = sg.dataset.k, num = typeof DEFAULTS[k] === 'number';
-      const mark = () => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(settings[k]) === b.dataset.v));
-      sg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-        settings[k] = num ? Number(b.dataset.v) : b.dataset.v; saveSettings(); mark();
-        if (k === 'mode' || k === 'fontSize') applyTheme();
-        if (k === 'mode') renderThemes();
-      }));
-      mark();
-    });
-    body.querySelectorAll('.pick-btn[data-pk]').forEach(b => b.addEventListener('click', () => choose(b.dataset.pk)));
-    refreshPickBtns();
-    body.querySelectorAll('.sw').forEach(sw => {
-      sw.classList.toggle('on', !!settings[sw.dataset.k]);
-      sw.addEventListener('click', () => { settings[sw.dataset.k] = !settings[sw.dataset.k]; sw.classList.toggle('on', settings[sw.dataset.k]); saveSettings(); if (sw.dataset.k === 'showChips') renderMessages(); if (sw.dataset.k === 'wake') armWake(); });
-    });
-    $('themeSearch').addEventListener('input', (e) => { themeFilter = e.target.value.trim(); renderThemes(); });
-    renderThemes();
-    const bind = (id, key) => { const el = $(id); el.value = settings[key] || ''; el.addEventListener('input', () => { settings[key] = el.value; saveSettings(); }); };
-    bind('nameIn', 'userName'); bind('instrIn', 'customInstr'); bind('wakeIn', 'wakeReply'); bind('groqIn', 'groqKey'); bind('orIn', 'orKey');
-    body.querySelectorAll('[data-eye]').forEach(b => b.addEventListener('click', () => { const k = $(b.dataset.eye), show = k.type === 'password'; k.type = show ? 'text' : 'password'; b.innerHTML = show ? icons.eyeOff : icons.eye; }));
+  body.querySelectorAll('.seg[data-k]').forEach(sg => {
+    const k = sg.dataset.k, num = typeof DEFAULTS[k] === 'number';
+    const mark = () => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(settings[k]) === b.dataset.v));
+    sg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      settings[k] = num ? Number(b.dataset.v) : b.dataset.v; saveSettings(); mark();
+      if (k === 'mode' || k === 'fontSize') applyTheme();
+      if (k === 'mode') renderThemes();
+    }));
+    mark();
+  });
+  body.querySelectorAll('.pick-btn[data-pk]').forEach(b => b.addEventListener('click', () => choose(b.dataset.pk)));
+  refreshPickBtns();
+  body.querySelectorAll('.sw').forEach(sw => {
+    sw.classList.toggle('on', !!settings[sw.dataset.k]);
+    sw.addEventListener('click', () => { settings[sw.dataset.k] = !settings[sw.dataset.k]; sw.classList.toggle('on', settings[sw.dataset.k]); saveSettings(); if (sw.dataset.k === 'showChips') renderMessages(); if (sw.dataset.k === 'wake') armWake(); });
+  });
+  $('themeSearch').addEventListener('input', (e) => { themeFilter = e.target.value.trim(); renderThemes(); });
+  renderThemes();
+  
+  // API Key bind বাদ দেওয়া হলো
+  const bind = (id, key) => { const el = $(id); if(el) { el.value = settings[key] || ''; el.addEventListener('input', () => { settings[key] = el.value; saveSettings(); }); } };
+  bind('nameIn', 'userName'); bind('instrIn', 'customInstr'); bind('wakeIn', 'wakeReply');
 
-
-    $('actExportAll').addEventListener('click', () => {
-      if (!chats.some(c => c.messages.length)) { toast('No chats to export', 'info'); return; }
-      openExport({ all: true, title: 'All chats', messages: chats.flatMap(c => c.messages) });
-    });
-    $('actReset').addEventListener('click', async () => {
-      const ok = await openModal({ type: 'warning', icon: 'reset', title: 'Reset preferences?', message: 'Theme, mode, reply style and switches go back to default. Your chats, keys and memory stay.', confirmText: 'Reset' });
-      if (!ok) return;
-      const kg = settings.groqKey, ko = settings.orKey; settings = { ...DEFAULTS, groqKey: kg, orKey: ko }; saveSettings(); applyTheme(); buildSettings(); renderMessages(); toast('Preferences reset', 'ok');
-    });
-    $('actClear').addEventListener('click', async () => {
-      const ok = await openModal({ type: 'danger', title: 'Delete all chats?', message: `All ${chats.length} chats will be permanently removed. This cannot be undone.`, confirmText: 'Delete all', danger: true });
-      if (!ok) return;
-      chats = []; activeChatId = null; stopSpeaking(); createNewChat(); saveState(); renderChatList(); buildAbout(); toast('All chats deleted', 'ok');
-    });
-    buildAbout();
-  }
-  function buildAbout() {
-    const msgs = chats.reduce((n, c) => n + c.messages.length, 0);
-    $('aboutBox').innerHTML = `<svg><use href="#zlogo"/></svg><br>HOTRON v2.0<br>${chats.length} chats · ${msgs} messages · ${memory.length} memories`;
-  }
-  let settingsLayer = null;
-  function openSettings() {
-    closeSidebar(false);
-    if ($('settingsOverlay').classList.contains('show')) return;
-    buildSettings();
-    $('settingsOverlay').classList.add('show');
-    $('setBody').scrollTop = 0;
-    settingsLayer = pushLayer((fb) => closeSettings(fb));
-  }
-  function closeSettings(fromBack) {
-    if (!$('settingsOverlay').classList.contains('show')) return;
-    $('settingsOverlay').classList.remove('show');
-    const l = settingsLayer; settingsLayer = null;
-    if (!fromBack && l) removeLayer(l);
-  }
-  $('settingsBtn').addEventListener('click', openSettings);
-  $('setClose').addEventListener('click', () => closeSettings(false));
-  $('settingsOverlay').addEventListener('click', (e) => { if (e.target === $('settingsOverlay')) closeSettings(false); });
+  $('actExportAll').addEventListener('click', () => {
+    if (!chats.some(c => c.messages.length)) { toast('No chats to export', 'info'); return; }
+    openExport({ all: true, title: 'All chats', messages: chats.flatMap(c => c.messages) });
+  });
+  $('actReset').addEventListener('click', async () => {
+    const ok = await openModal({ type: 'warning', icon: 'reset', title: 'Reset preferences?', message: 'Theme, mode, reply style and switches go back to default. Your chats, keys and memory stay.', confirmText: 'Reset' });
+    if (!ok) return;
+    settings = { ...DEFAULTS }; saveSettings(); applyTheme(); buildSettings(); renderMessages(); toast('Preferences reset', 'ok');
+  });
+  $('actClear').addEventListener('click', async () => {
+    const ok = await openModal({ type: 'danger', title: 'Delete all chats?', message: `All ${chats.length} chats will be permanently removed. This cannot be undone.`, confirmText: 'Delete all', danger: true });
+    if (!ok) return;
+    chats = []; activeChatId = null; stopSpeaking(); createNewChat(); saveState(); renderChatList(); buildAbout(); toast('All chats deleted', 'ok');
+  });
+  buildAbout();
+}
+function buildAbout() {
+  const msgs = chats.reduce((n, c) => n + c.messages.length, 0);
+  $('aboutBox').innerHTML = `<svg><use href="#zlogo"/></svg><br>HOTRON v2.0<br>${chats.length} chats · ${msgs} messages · ${memory.length} memories`;
+}
+let settingsLayer = null;
+function openSettings() {
+  closeSidebar(false);
+  if ($('settingsOverlay').classList.contains('show')) return;
+  buildSettings();
+  $('settingsOverlay').classList.add('show');
+  $('setBody').scrollTop = 0;
+  settingsLayer = pushLayer((fb) => closeSettings(fb));
+}
+function closeSettings(fromBack) {
+  if (!$('settingsOverlay').classList.contains('show')) return;
+  $('settingsOverlay').classList.remove('show');
+  const l = settingsLayer; settingsLayer = null;
+  if (!fromBack && l) removeLayer(l);
+}
+$('settingsBtn').addEventListener('click', openSettings);
+$('setClose').addEventListener('click', () => closeSettings(false));
+$('settingsOverlay').addEventListener('click', (e) => { if (e.target === $('settingsOverlay')) closeSettings(false); });
 
 
   /* ============================================================
@@ -2710,7 +2933,12 @@ BN|Brunei|Malay`.split('\n').map(l => {
     settings: { label: 'Settings', url: 'intent:#Intent;action=android.settings.SETTINGS;end' },
     phone: { label: 'Phone', url: 'tel:' }
   };
-  const ACTION_SYS = 'PHONE CONTROL: You can control the user\'s phone. If the user asks to open an app or do one of the things below, reply with ONE short confirmation sentence in their language and end with exactly one tag. Tags: [[open:APP]] where APP is one of youtube, whatsapp, messenger, instagram, facebook, telegram, spotify, gmail, maps, chrome, twitter, playstore, camera, settings, phone; [[yt:search words]] to search or play something on YouTube; [[web:search words]] to search Google; [[map:place]] for maps or directions; [[call:phone number]] to call a number; [[wa:phone number with country code|message text]] to message a number on WhatsApp. Never say you cannot open apps. You cannot read or reply to messages from other apps.';
+const ACTION_SYS = 'PHONE CONTROL: You have full control over the user\'s phone. ' +
+'If the user asks to message someone on WhatsApp, ask for their number if you do not have it. Once you have the number and message, reply with a short confirmation and add exactly this tag: [[wa:number|message text]] (include country code, no spaces or + signs). ' +
+'If the user asks to call someone, reply with a short confirmation and add exactly this tag: [[call:phone number]]. ' +
+'You can also open apps: [[open:youtube]], [[open:whatsapp]], [[open:instagram]] etc. ' +
+'You can search YouTube: [[yt:search words]], Google: [[web:search words]], or Maps: [[map:location]]. ' +
+'Never say you cannot do these things. Always add the tag at the very end of your reply. Do not explain the tags to the user.';  
   const voiceSystem = () => VOICE_SYS + (settings.commands ? ' ' + ACTION_SYS : '');
   const stripTags = (t) => t.replace(/\[\[[^\]]*\]\]/g, '').replace(/\[\[[^\]]*$/, '').replace(/\s{2,}/g, ' ').trim();
 
@@ -2807,7 +3035,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
     [icons.globe, 'Teach me 10 useful English phrases'], [icons.chat, 'Give me a fun fact about space'], [icons.sun, 'Plan my perfect morning routine'], [icons.moon, 'Tips to sleep better tonight'],
     [icons.palette, 'Suggest a color palette for my app'], [icons.code, 'Explain JavaScript promises simply'], [icons.database, 'What is a database? Explain with an example'], [icons.user, 'Help me prepare for a job interview'],
     [icons.bulb, 'Give me 5 startup ideas'], [icons.pencil, 'Write a short story about a robot'], [icons.search, 'How does the internet work?'], [icons.heart, 'A quick 10 minute home workout'],
-    [icons.sliders, 'How can I save money every month?'], [icons.mail, 'Write a polite leave application'], [icons.globe, 'ঢাকার কাছে ঘুরতে যাওয়ার ৫টা জায়গা বলো'], [icons.bulb, 'আমাকে একটা মজার ধাঁধা দাও'],
+    [icons.sliders, 'How can I save money every month?'], [icons.mail, 'Write a polite leave application'], [icons.globe, 'Give me some high Protien recipes'], [icons.bulb, 'How to be Discliplined?'],
     [icons.code, 'Make a calculator in JavaScript'], [icons.chat, 'Tell me a joke'], [icons.sun, 'What can I cook with rice and eggs?'], [icons.file, 'Summarize a long text for me'],
     [icons.camera, 'How to take better phone photos?'], [icons.volume, 'Help me improve my speaking'], [icons.key, 'How to create a strong password?'], [icons.refresh, 'Give me a 7 day study plan'],
     [icons.palette, 'Design ideas for a logo'], [icons.code, 'Help me fix my code'], [icons.user, 'How to become more confident?'], [icons.globe, 'Translate "good morning" into 5 languages'],
@@ -2839,7 +3067,7 @@ BN|Brunei|Malay`.split('\n').map(l => {
 /* ===== HOTRON LOOP ===== */
 var habitFrame = null, habitReady = null, habitLayer = null;
 const HABIT_RE = /\[\[habit:(\{[^\]]*\})\]\]/g;
-const hideHabit = (t) => t.replace(HABIT_RE, '').replace(/\[\[[^\]]*$/, '').replace(/\[$/, '');
+const hideHabit = (t) => t.replace(HABIT_RE, '').replace(/\[\[web:[^\]]*\]\]/g, '').replace(/\[\[[^\]]*$/, '').replace(/\[$/, '');
 
 function ensureHabit() {
   if (habitReady) return habitReady;
@@ -2964,5 +3192,399 @@ async function applyHabitTags(text) {
   if (chats.length === 0) createNewChat();
   armWake();
 </script>
+  <script>
+/* ===== VEXA PATCH: live web search, image search, app buttons, Tavily key ===== */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `
+    .img-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;max-width:420px}
+    .img-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:1px solid var(--border)}
+    .img-grid .typing-label{grid-column:1/-1}
+    .tag-btn{display:inline-flex;align-items:center;gap:8px;margin:10px 6px 0 0;padding:10px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--text);text-decoration:none;font-size:14px;font-weight:600}
+    .tag-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+    .tag-btn svg{color:var(--accent)}`;
+  document.head.appendChild(st);
+
+  const RULES = 'SEARCH RULES (these override any earlier search or image instructions): ' +
+    'Use [[web:query]] ONLY when the answer needs live or recent info (news, weather, prices, sports scores, recent events). When you use it, output ONLY the tag and nothing else. ' +
+    'NEVER use [[web:]] for greetings, small talk, opinions, coding help or general knowledge. ' +
+    'Use [[img:short english query]] ONLY when the user asks for a picture or photo; write one short sentence, then the tag. ' +
+    'Links: [[link:URL|Button Text]]. Never show tags as plain text.';
+  const PHONE = 'PHONE CONTROL (Android): add tags at the very end of your reply. ' +
+    'Open ANY app: [[app:android.package.name]] (only if you are sure of the exact package name, e.g. com.facebook.katana, com.zhiliaoapp.musically). ' +
+    'Known apps: [[open:youtube]] [[open:whatsapp]] [[open:instagram]] [[open:facebook]] [[open:telegram]] [[open:spotify]] [[open:gmail]] [[open:maps]] [[open:chrome]] [[open:camera]] [[open:settings]]. ' +
+    'WhatsApp: [[wa:8801XXXXXXXXX|message]] (ask for the number first if missing). Call: [[call:number]]. YouTube search: [[yt:words]]. ' +
+    'Google results in browser: [[gsearch:words]]. Maps: [[map:place]]. Never say you cannot open apps. Do not explain the tags.';
+  const oldGetSystem = getSystem;
+  getSystem = function (extra) {
+    let s = oldGetSystem(extra);
+    if (!extra) s += '\n' + RULES + (settings.commands ? '\n' + PHONE : '');
+    return s;
+  };
+
+  async function webSearch(q, signal) {
+    const key = (TAVILY_API_KEY || '').trim();
+    if (key) {
+      const r = await fetch('https://api.tavily.com/search', {
+        method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key: key, query: q, max_results: 5, include_answer: true })
+      });
+      const d = await r.json();
+      return (d.answer ? 'Summary: ' + d.answer + '\n' : '') +
+        (d.results || []).map(x => `- ${x.title} (${x.url}): ${(x.content || '').slice(0, 400)}`).join('\n');
+    }
+    const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&origin=*&srsearch=' + encodeURIComponent(q), { signal });
+    const d = await r.json();
+    return (d.query?.search || []).map(x => `- ${x.title} (https://en.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g, '_'))}): ${x.snippet.replace(/<[^>]+>/g, '')}`).join('\n');
+  }
+
+  streamAI = async function (history, onChunk, signal, extraSystem, onStatus) {
+    const { messages, vision } = buildMessages(history);
+    const sys = getSystem(extraSystem);
+    const run = (msgs) => callLLM({
+      system: sys, messages: msgs, stream: true, signal, vision, temperature: 0.8, maxTokens: 3000,
+      onChunk: (t) => {
+        if (!extraSystem && t.trimStart().startsWith('[[web:')) { onStatus && onStatus('web'); return; }
+        onChunk && onChunk(enforceBrandingRules(t));
+      }
+    });
+    let full = await run(messages);
+    const m = !extraSystem && full.trimStart().match(/^\[\[web:([^\]]+)\]\]/);
+    if (m) {
+      onStatus && onStatus('web');
+      let data = '';
+      try { data = await webSearch(m[1].trim(), signal); } catch (e) { if (e.name === 'AbortError') throw e; }
+      const note = data
+        ? `Live web results for "${m[1].trim()}":\n${data}\n\nAnswer my last question using these results. Add source buttons with [[link:URL|Title]]. Do NOT output a [[web:]] tag again.`
+        : 'Web search failed. Answer from your own knowledge and say it may be outdated. Do NOT output a [[web:]] tag.';
+      full = await run([...messages, { role: 'assistant', content: full }, { role: 'user', content: note }]);
+    }
+    if (!extraSystem) full = full.replace(/\[\[web:[^\]]*\]\]/g, '');
+    return enforceBrandingRules(full);
+  };
+
+  runAssistant = async function (chat, opts = {}) {
+    if (!online) { toast('No internet connection', 'err'); return null; }
+    stopSpeaking();
+    const am = { role: 'assistant', text: '', pending: true, status: 'think' };
+    chat.messages.push(am);
+    const history = chat.messages.slice(0, -1);
+    setGenerating(true);
+    saveState(); renderChatList(); renderMessages({ bottom: true });
+    abortCtrl = new AbortController();
+    try {
+      let final = await streamAI(history,
+        (t) => { am.text = hideHabit(t); am.pending = !am.text; scheduleRender(); if (opts.onText) opts.onText(t); },
+        abortCtrl.signal, opts.system,
+        (s) => { am.status = s; am.pending = !am.text; scheduleRender(); });
+      if (final) {
+        const hr = await applyHabitTags(final);
+        final = hr.text || hr.res.join('. ');
+        if (hr.res.length) toast(hr.res.join(' · '), 'ok');
+      }
+      am.text = final || 'No response received.';
+      if (!final) am.error = true;
+    } catch (err) {
+      if (err.name === 'AbortError') { if (!am.text) { am.text = 'Stopped.'; am.error = true; } }
+      else if (isNetErr(err) || !navigator.onLine) { am.text = 'No internet connection. Please check your network and try again.'; am.error = true; am.net = true; }
+      else { console.error(err); am.text = err.status === 429 ? 'The AI is busy right now (limit reached). Please try again in a minute.' : (err.message || 'Something went wrong. Please try again.'); am.error = true; }
+    }
+    delete am.pending; delete am.status; abortCtrl = null;
+    setGenerating(false);
+    saveState(); renderChatList(); renderMessages(); vib(8);
+    if (!am.error) {
+      const lu = [...history].reverse().find(m => m.role === 'user');
+      if (lu && lu.text) updateMemory(lu.text, am.text);
+      autoTitle(chat);
+    }
+    return am;
+  };
+
+  const oldRender = renderMessages;
+  renderMessages = function (o) {
+    oldRender(o);
+    const c = getActiveChat(), last = c && c.messages[c.messages.length - 1];
+    const txt = ({ web: 'Searching the web...', img: 'Finding images...' })[last && last.status] || 'Thinking...';
+    document.querySelectorAll('.typing-label').forEach(el => { el.textContent = 'VEXA is ' + txt; });
+  };
+
+  const imgCache = new Map();
+  async function searchImages(q) {
+    if (imgCache.has(q)) return imgCache.get(q);
+    let urls = [];
+    try {
+      const r = await fetch('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*&gsrsearch=' + encodeURIComponent(q));
+      const d = await r.json();
+      urls = Object.values(d.query?.pages || {})
+        .filter(p => /image\/(jpeg|png|webp)/.test(p.imageinfo?.[0]?.mime || ''))
+        .map(p => p.imageinfo[0].thumburl).filter(Boolean).slice(0, 4);
+    } catch (e) {}
+    if (!urls.length) urls = ['https://image.pollinations.ai/prompt/' + encodeURIComponent(q) + '?width=640&height=640&nologo=true'];
+    imgCache.set(q, urls);
+    return urls;
+  }
+  function imageTag(q, container) {
+    const box = document.createElement('div'); box.className = 'img-grid';
+    const fill = (urls) => {
+      box.innerHTML = '';
+      urls.forEach(u => { const im = document.createElement('img'); im.src = u; im.alt = q; im.loading = 'lazy'; box.appendChild(im); });
+    };
+    if (imgCache.has(q)) fill(imgCache.get(q));
+    else { box.innerHTML = '<span class="typing-label">VEXA is Finding images...</span>'; searchImages(q).then(fill); }
+    container.appendChild(box);
+  }
+  function btn(label, url, ext) {
+    const a = document.createElement('a'); a.className = 'tag-btn'; a.href = url;
+    if (ext) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.innerHTML = icons.globe + '<span></span>'; a.querySelector('span').textContent = label;
+    return a;
+  }
+  const TAGS = /\[\[(img|link|open|app|yt|map|call|wa|gsearch):([^\]]*)\]\]/g;
+  extractAndRenderTags = function (text, container) {
+    let last = 0, m; TAGS.lastIndex = 0;
+    const flush = (s) => { if (s.trim()) { const d = document.createElement('div'); renderTextBlock(d, s); container.appendChild(d); } };
+    while ((m = TAGS.exec(text))) {
+      flush(text.slice(last, m.index));
+      const kind = m[1], arg = m[2];
+      if (kind === 'img') imageTag(arg.trim(), container);
+      else if (kind === 'link') { const p = arg.split('|'); if (/^https?:\/\//.test(p[0])) container.appendChild(btn(p[1] || 'Open link', p[0], true)); }
+      else { const a = buildAction(kind, arg); if (a) container.appendChild(btn(a.label, a.url, false)); }
+      last = TAGS.lastIndex;
+    }
+    flush(text.slice(last));
+  };
+
+  const oldBuild = buildAction;
+  buildAction = function (kind, arg) {
+    arg = (arg || '').trim();
+    const q = encodeURIComponent(arg);
+    if (kind === 'gsearch') return arg ? { label: 'Search Google', url: `intent://www.google.com/search?q=${q}#Intent;scheme=https;S.browser_fallback_url=${encodeURIComponent('https://www.google.com/search?q=' + arg)};end` } : null;
+    if (kind === 'app') { const p = arg.replace(/[^a-zA-Z0-9._]/g, ''); return p.includes('.') ? { label: 'Open ' + p.split('.').pop(), url: `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${p};end` } : null; }
+    return oldBuild(kind, arg);
+  };
+
+  
+})();
+</script>
+<script>
+/* ===== VEXA PATCH: clean text before speaking ===== */
+(function () {
+  if (!window.speechSynthesis) return;
+  const clean = (t) => String(t || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/\[\[[^\]]*\]\]/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\uFE0F\u200D\u20E3]/gu, ' ')
+    .replace(/\s[-–—−]+\s/g, ', ')
+    .replace(/[-–—−]/g, ' ')
+    .replace(/[()\[\]{}<>]/g, ' ')
+    .replace(/[+=*_`#~^|\\\/@•·●▪◦►→←…]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const oldSpeak = speechSynthesis.speak.bind(speechSynthesis);
+  speechSynthesis.speak = function (u) {
+    u.text = clean(u.text);
+    if (!u.text) { setTimeout(() => { if (u.onend) u.onend(); }, 0); return; }
+    oldSpeak(u);
+  };
+})();
+</script>  
+<script>
+/* ===== VEXA PATCH: smart follow-up suggestions (only when useful) ===== */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `
+    .sugg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;max-width:100%}
+    .sugg{background:var(--surface);border:1px solid var(--accent-border);color:var(--text);font-size:13px;padding:9px 14px;border-radius:50px;cursor:pointer;text-align:left;line-height:1.35;transition:.15s;animation:fadeIn .25s ease}
+    .sugg:hover{background:var(--accent-soft);border-color:var(--accent);transform:translateY(-1px)}`;
+  document.head.appendChild(st);
+
+  const enabled = () => settings.followups !== false;
+
+  async function suggest(chat, am) {
+    const u = [...chat.messages].reverse().find(m => m.role === 'user' && m.text);
+    if (!u) return [];
+    if (/\[\[(img|open|app|yt|map|call|wa|gsearch):/.test(am.text)) return [];
+    const reply = am.text.replace(/```[\s\S]*?```/g, '').replace(/\[\[[^\]]*\]\]/g, '').trim();
+    if (reply.length < 150) return [];
+    if (u.text.trim().length < 12) return [];
+    const raw = await callLLM({
+      system: 'You decide whether follow-up questions are useful. Output only a JSON array.',
+      messages: [{ role: 'user', content: 'Look at this chat. Suggest follow-up questions ONLY if the assistant answer is informational, educational, advice, a plan, or code, and there are clear deeper directions the user would likely ask next. If it is small talk, a greeting, thanks, a joke, a confirmation, a simple fact, or anything where nothing more needs asking, return []. Otherwise return 1 to 3 short questions (max 7 words each), in the same language as the user message. Return ONLY a JSON array of strings.\n\nUser: ' + u.text.slice(0, 300) + '\nAssistant: ' + reply.slice(0, 500) }],
+      temperature: 0.4, maxTokens: 120
+    });
+    const arr = parseJsonLoose(raw);
+    return Array.isArray(arr) ? arr.map(x => String(x).trim()).filter(x => x && x.length <= 70).slice(0, 3) : [];
+  }
+
+  const prevRun = runAssistant;
+  runAssistant = async function (chat, opts = {}) {
+    chat.messages.forEach(m => { delete m.sugg; });
+    const am = await prevRun(chat, opts);
+    if (am && !am.error && !opts.system && enabled() && online) {
+      try {
+        const s = await suggest(chat, am);
+        if (s.length && chat.messages.includes(am) && !isGenerating) {
+          am.sugg = s; saveState();
+          if (getActiveChat() === chat) renderMessages();
+        }
+      } catch (e) { /* silent */ }
+    }
+    return am;
+  };
+
+  const prevRender = renderMessages;
+  renderMessages = function (o) {
+    prevRender(o);
+    const c = getActiveChat(); if (!c || !c.messages.length || isGenerating) return;
+    const last = c.messages[c.messages.length - 1];
+    if (last.role !== 'assistant' || !last.sugg || !last.sugg.length) return;
+    const els = messagesEl.querySelectorAll('.message');
+    const el = els[els.length - 1]; if (!el) return;
+    const row = document.createElement('div'); row.className = 'sugg-row';
+    last.sugg.forEach(t => {
+      const b = document.createElement('button'); b.className = 'sugg'; b.textContent = t;
+      b.addEventListener('click', () => {
+        if (isGenerating) return;
+        if (!online) { toast('No internet connection', 'err'); return; }
+        messageInput.value = t; sendMessage();
+      });
+      row.appendChild(b);
+    });
+    el.appendChild(row);
+    if (isNearBottom()) messagesEl.scrollTop = messagesEl.scrollHeight;
+  };
+
+  const prevBS = buildSettings;
+  buildSettings = function () {
+    prevBS();
+    const hap = document.querySelector('.sw[data-k="haptics"]');
+    const after = hap && hap.closest('.set-row'); if (!after) return;
+    const row = document.createElement('div'); row.className = 'set-row';
+    row.innerHTML = '<div class="set-info"><b>Follow-up suggestions</b><small>Show tappable questions under useful replies (uses one small extra AI call)</small></div><button class="sw"></button>';
+    const sw = row.querySelector('.sw');
+    sw.classList.toggle('on', enabled());
+    sw.addEventListener('click', () => {
+      settings.followups = !enabled(); sw.classList.toggle('on', enabled()); saveSettings();
+      if (!enabled()) { getActiveChat() && getActiveChat().messages.forEach(m => delete m.sugg); renderMessages(); }
+    });
+    after.after(row);
+  };
+})();
+</script> 
+<script>
+/* ===== VEXA PATCH: stop mixed-language garbage ===== */
+(function () {
+  const LANG_RULE = `LANGUAGE QUALITY RULES: Write in ONE language only, the language of the user's last message. Use only that language's own script. Never mix in Arabic, Chinese, Japanese, Korean, Russian, Hindi, Thai or any other script. Keep only real technical names (like HOTRON, Wi-Fi) in English. Every word must be a real, correctly spelled word. Prefer simple, common words.`;
+
+  const oldGS = getSystem;
+  getSystem = function (extra) { return oldGS(extra) + '\n' + LANG_RULE; };
+
+  const oldCall = callLLM;
+  callLLM = function (o) {
+    if (o && o.stream) o = { ...o, temperature: Math.min(o.temperature ?? 0.7, 0.35) };
+    return oldCall(o);
+  };
+
+  const oldEnf = enforceBrandingRules;
+  enforceBrandingRules = function (t) {
+    t = oldEnf(t);
+    if (!t) return t;
+    const bn = (t.match(/[\u0980-\u09FF]/g) || []).length;
+    const letters = (t.match(/\p{L}/gu) || []).length;
+    if (letters && bn / letters > 0.3)
+      t = t.replace(/[\u0600-\u06FF\u0750-\u077F\u0900-\u097F\u0400-\u04FF\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/g, '');
+    return t;
+  };
+})();
+</script> 
+<script>
+/* ===== VEXA PATCH: Auto voice language ===== */
+(function () {
+  const dev = () => {
+    const n = (navigator.language || 'en-US').toLowerCase();
+    return (VOICE_LANGS.find(v => v[0].toLowerCase() === n) || VOICE_LANGS.find(v => v[0].slice(0, 2) === n.slice(0, 2)) || ['en-US'])[0];
+  };
+  const LATIN = ['en', 'es', 'fr', 'de', 'pt', 'tr', 'id'];
+  let lastLang = null;
+
+  const autoPick = () => {
+    const c = [...new Set([lastLang, dev(), 'en-US'].filter(Boolean))];
+    return c[(typeof vIdle === 'number' ? vIdle : 0) % c.length];
+  };
+
+  /* picker with Auto */
+  const oldChoose = choose;
+  choose = async function (k) {
+    if (k !== 'voiceLang') return oldChoose(k);
+    const v = await openPicker({
+      title: 'Voice language', icon: icons.volume,
+      sub: 'Auto follows the language you speak and write.',
+      items: [
+        { value: 'auto', label: 'Auto', sub: 'Detects your language', icon: icons.globe },
+        ...VOICE_LANGS.map(x => ({ value: x[0], label: x[1], sub: x[0], flag: flagEmoji(FLAG_OF[x[0]]) }))
+      ],
+      current: settings.voiceAuto ? 'auto' : settings.voiceLang, grid: true
+    });
+    if (v === null || v === '__reset') return false;
+    if (v === 'auto') {
+      if (settings.voiceAuto) return false;
+      lastLang = settings.voiceLang || dev();
+      settings.voiceAuto = true;
+    } else {
+      if (!settings.voiceAuto && v === settings.voiceLang) return false;
+      settings.voiceAuto = false; settings.voiceLang = v;
+    }
+    saveSettings(); refreshPickBtns();
+    return true;
+  };
+
+  /* button label shows Auto */
+  const oldRPB = refreshPickBtns;
+  refreshPickBtns = function () {
+    oldRPB();
+    if (!settings.voiceAuto) return;
+    document.querySelectorAll('[data-pk="voiceLang"]').forEach(b => {
+      b.innerHTML = '<span class="pbf">' + icons.globe + '</span><span class="pbt">Auto</span>' + icons.chev;
+    });
+  };
+
+  /* voice chat: pick language before listening */
+  const oldVL = vListen;
+  vListen = function () {
+    if (settings.voiceAuto) settings.voiceLang = autoPick();
+    oldVL();
+  };
+
+  /* remember the language that worked */
+  const oldAsk = vAsk;
+  vAsk = function (text) {
+    if (settings.voiceAuto) lastLang = detectLang(text) || settings.voiceLang;
+    return oldAsk(text);
+  };
+
+  /* typed messages also teach the language */
+  const oldSend = sendMessage;
+  sendMessage = function () {
+    if (settings.voiceAuto) { const l = detectLang(messageInput.value); if (l) lastLang = l; }
+    return oldSend();
+  };
+
+  /* reading aloud: Latin text uses English (or your Latin language) */
+  const oldDetect = detectLang;
+  detectLang = function (t) {
+    const r = oldDetect(t);
+    if (r || !settings.voiceAuto) return r;
+    return LATIN.includes((lastLang || '').slice(0, 2)) ? lastLang : 'en-US';
+  };
+
+  /* mic button (dictation) */
+  voiceBtn.addEventListener('click', () => {
+    if (settings.voiceAuto) settings.voiceLang = autoPick();
+  }, true);
+
+  refreshPickBtns();
+})();
+</script>  
 </body>
 </html>
