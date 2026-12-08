@@ -1,0 +1,23 @@
+const CACHE_NAME = 'hotron-v2-cache';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.png'
+];
+
+// ফাইলগুলো ক্যাশ মেমোরিতে সেভ করা
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+});
+
+// ইন্টারনেট না থাকলেও ক্যাশ থেকে ফাইল দেখানো
+self.addEventListener('fetch', (e) => {
+  e.respondWith(
+    caches.match(e.request).then((response) => {
+      return response || fetch(e.request);
+    })
+  );
+});
