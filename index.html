@@ -457,10 +457,6 @@
 .tag-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
 .tag-btn svg{color:var(--accent)}  
 </style>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">    
 </head>
 <body>
 
@@ -643,6 +639,3699 @@
   <div class="habit-bar"><button class="act" id="habitClose" title="Close"></button><b></b></div>
   <div id="habitHost"></div>
 </div>
+<template id="tpl_code">
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>HOTROCODE</title>
+<style>
+:root{
+  --bg:#0b0d10; --panel:#11141a; --panel2:#161a22; --line:#232834;
+  --text:#e6e9ef; --mute:#8b93a4; --accent:#3b82f6; --run:#22c55e;
+  --err:#f87171; --warn:#fbbf24; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --fs:13px; --lh:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{flex:none;display:block}
+.app{display:flex;flex-direction:column;height:100dvh}
+
+/* header */
+header{display:flex;align-items:center;gap:4px;padding:7px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;margin-right:auto;min-width:0}
+.brand svg{color:var(--accent)}
+.bt{display:flex;flex-direction:column;min-width:0}
+.bn{font-weight:600;line-height:1.15;white-space:nowrap}
+.bs{font-size:10px;line-height:1.2;color:#6b7383;letter-spacing:.02em;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px;border-radius:8px;color:var(--mute);border:1px solid transparent}
+.btn:hover{background:var(--panel2);color:var(--text)}
+.btn.on{color:var(--run)}
+.btn.on .dot{background:var(--run)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.run{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;margin-left:2px;border-radius:9px;color:#04210f;font:700 12.5px system-ui,sans-serif;background:linear-gradient(135deg,#4ade80,#16a34a);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 10px rgba(34,197,94,.28);transition:transform .12s}
+.run:active{transform:scale(.93)}
+.run svg path{fill:currentColor}
+
+/* tab bar */
+.tabbar{display:flex;align-items:stretch;background:var(--panel);border-bottom:1px solid var(--line)}
+.tabs{display:flex;overflow-x:auto;flex:1;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;height:38px;color:var(--mute);cursor:pointer;white-space:nowrap;border-right:1px solid var(--line);border-bottom:2px solid transparent}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);background:var(--bg);border-bottom-color:var(--accent)}
+.tab .ext-html{color:#f97316}.tab .ext-css{color:#38bdf8}.tab .ext-js{color:#facc15}
+.tab-x{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;color:var(--mute)}
+.tab-x:hover{background:var(--line);color:var(--text)}
+.tabbar .add{width:42px;display:grid;place-items:center;color:var(--mute)}
+.tabbar .add:hover{color:var(--text);background:var(--panel2)}
+
+/* mobile segmented */
+.seg{display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:6px 8px;gap:6px}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:8px;color:var(--mute)}
+.seg button.active{background:var(--panel2);color:var(--text)}
+
+/* main */
+main{flex:1;display:flex;min-height:0}
+#paneEditor,#paneRight{flex:1 1 0;display:flex;flex-direction:column;min-width:0;min-height:0}
+#paneEditor{border-right:1px solid var(--line)}
+.editor-wrap{flex:1;display:flex;min-height:0;background:var(--bg)}
+
+/* gutter: line numbers + color squares */
+.gutter{width:70px;flex:none;padding:12px 0;overflow:hidden;user-select:none;color:#4b5363;font:var(--fs)/var(--lh) var(--mono);border-right:1px solid var(--line)}
+#gin{will-change:transform}
+.gl{display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 7px}
+.gl.gerr{background:rgba(248,113,113,.14)}
+.gl.gerr .gn{color:var(--err);font-weight:700}
+.gs{display:flex;gap:3px;align-items:center}
+.gn{display:block;margin-left:auto;text-align:right}
+.sw{display:block;flex:none;width:11px;height:11px;border-radius:3px;border:1px solid rgba(255,255,255,.4);cursor:pointer}
+
+/* editor = highlighted layer (#hl) under a transparent textarea (#editor) */
+.ed{position:relative;flex:1;min-width:0;min-height:0}
+#hl,#editor{font:var(--fs)/var(--lh) var(--mono);font-variant-ligatures:none;letter-spacing:0;tab-size:2;white-space:pre;padding:12px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#hl{position:absolute;inset:0;margin:0;overflow:hidden;pointer-events:none;color:var(--text)}
+#hlc{display:block;font:inherit;will-change:transform}
+#editor{position:absolute;inset:0;width:100%;height:100%;margin:0;resize:none;border:0;outline:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#e6e9ef;overflow:auto}
+#editor::selection{background:rgba(59,130,246,.45);color:transparent;-webkit-text-fill-color:transparent}
+.hc{color:#6a9955}.hs{color:#ce9178}.hn{color:#b5cea8}.hk{color:#c586c0}.ht{color:#569cd6}
+.ha{color:#9cdcfe}.hf{color:#dcdcaa}.hy{color:#4ec9b0}.hp{color:#808b9c}.hd{color:#d7ba7d}
+.hr{color:#d16969}.hv{color:#569cd6}
+
+/* quick keys bar (touch devices) */
+.qk{display:flex;gap:4px;overflow-x:auto;padding:5px 6px;background:var(--panel);border-top:1px solid var(--line);scrollbar-width:none}
+.qk::-webkit-scrollbar{display:none}
+.qk button{flex:none;display:grid;place-items:center;min-width:36px;height:32px;padding:0 8px;border-radius:7px;background:var(--panel2);color:var(--text);font:600 14px var(--mono)}
+.qk button:active{background:var(--accent)}
+
+/* find + replace bar */
+.findbar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.findbar input{flex:1 1 140px;min-width:0;height:30px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:13px var(--mono);outline:0}
+.findbar input:focus{border-color:var(--accent)}
+.findbar input.none{border-color:var(--err)}
+.fcount{min-width:44px;text-align:center;color:var(--mute);font:12px var(--mono)}
+.ibtn{display:grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:7px;color:var(--mute);font:600 12px var(--mono)}
+.ibtn:hover{background:var(--panel2);color:var(--text)}
+.ibtn.on{background:var(--accent);color:#fff}
+.reprow{flex:1 1 100%;display:flex;align-items:center;gap:4px}
+.tbtn{height:30px;padding:0 12px;border-radius:7px;background:var(--panel2);color:var(--text);font:600 12px var(--mono)}
+.tbtn:active{background:var(--accent)}
+
+/* suggestion popup */
+#ac{position:fixed;z-index:9;min-width:170px;max-width:min(300px,86vw);max-height:182px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:3px;font:12.5px var(--mono)}
+.ac-i{display:flex;align-items:center;justify-content:space-between;gap:14px;height:28px;padding:0 8px;border-radius:6px;cursor:pointer;color:var(--text);white-space:nowrap}
+.ac-i.sel{background:#1f3a66}
+.ac-l b{color:var(--accent);font-weight:600}
+.ac-t{color:var(--mute);font-size:11px}
+
+/* more menu */
+#menu{position:fixed;z-index:40;right:10px;top:calc(env(safe-area-inset-top,0px) + 52px);min-width:230px;max-height:calc(100dvh - 70px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+.mi{display:flex;align-items:center;gap:11px;width:100%;height:38px;padding:0 10px;border-radius:8px;color:var(--text);font-size:13.5px;text-align:left}
+.mi svg{color:var(--mute)}
+.mi:hover,.mi:active{background:var(--panel2)}
+.mrow{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 6px 0 10px;color:var(--text);font-size:13.5px}
+.mctl{display:flex;align-items:center;gap:2px}
+.mctl button{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;color:var(--text)}
+.mctl button:hover,.mctl button:active{background:var(--panel2)}
+.mctl b{min-width:26px;text-align:center;font:600 12.5px var(--mono)}
+.msep{height:1px;background:var(--line);margin:4px 6px}
+
+#panePreview{flex:1 1 62%;display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+#paneConsole{flex:1 1 38%;display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--line)}
+.panehead{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 12px;background:var(--panel);border-bottom:1px solid var(--line);color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.panehead .sp{margin-left:auto}
+.panehead .pv{text-transform:none;letter-spacing:0;color:var(--text);font:12px var(--mono);background:var(--panel2);padding:2px 8px;border-radius:6px}
+.panehead button{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;color:var(--mute)}
+.panehead button:hover{background:var(--panel2);color:var(--text)}
+.panehead button.only-fs{display:none}
+.badge{background:var(--panel2);color:var(--text);border-radius:10px;padding:0 7px;font-size:11px}
+#frame{flex:1;width:100%;border:0;background:#fff;min-height:0}
+#console{flex:1;overflow:auto;padding:6px 0;font:12.5px/1.5 var(--mono);background:var(--bg)}
+.line{padding:3px 12px;border-bottom:1px solid #151922;white-space:pre-wrap;word-break:break-word}
+.line.error{color:var(--err);background:#2a1215}
+.line.warn{color:var(--warn);background:#2a2210}
+.line.info{color:#7dd3fc}
+.line.cmd{color:var(--mute)}
+.line.result{color:#7dd3fc}
+.line.jump{cursor:pointer;text-decoration:underline dotted}
+.empty{padding:12px;color:#4b5363;font:12.5px var(--mono)}
+.repl{display:flex;align-items:center;gap:6px;padding:3px 6px 3px 12px;background:var(--panel);border-top:1px solid var(--line)}
+.repl .rp{color:var(--accent);font:700 13px var(--mono)}
+.repl input{flex:1;min-width:0;height:32px;border:0;outline:0;background:transparent;color:var(--text);font:12.5px var(--mono)}
+.repl button{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;color:var(--mute)}
+.repl button:active{background:var(--panel2);color:var(--text)}
+
+/* status */
+footer{display:flex;gap:14px;align-items:center;height:26px;padding:0 12px;background:var(--panel);border-top:1px solid var(--line);color:var(--mute);font-size:12px}
+footer .sp{margin-left:auto}
+
+/* full screen preview */
+#fsbar{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:rgba(17,20,26,.84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:.5;transition:opacity .2s}
+#fsbar:hover,#fsbar:focus-within,#fsbar.act{opacity:1}
+#fsbar button{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:32px;padding:0 7px;border-radius:9px;color:var(--text);font:600 11px var(--mono)}
+#fsbar button:active{background:var(--panel2)}
+.fsname{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute);font:11px var(--mono);padding:0 6px}
+.fsbadge{position:absolute;top:1px;right:1px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#2a3140;color:var(--text);font:600 9px/15px var(--mono);text-align:center}
+.fsbadge.err{background:var(--err);color:#2a0a0a}
+body.fs header,body.fs .tabbar,body.fs .seg,body.fs footer,body.fs #paneEditor,body.fs #panePreview .panehead,body.fs #paneConsole{display:none!important}
+body.fs #paneRight,body.fs #panePreview{display:flex!important;flex:1 1 100%}
+body.fs main{flex-direction:column}
+body.fs.fscon #paneConsole{display:flex!important;position:fixed;left:0;right:0;bottom:0;height:46%;z-index:25;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+body.fs .panehead button.only-fs{display:grid}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;z-index:50}
+.modal{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.modal h3{font-size:15px;margin-bottom:10px}
+.modal p{color:var(--mute);margin-bottom:10px}
+.modal input[type="text"]{width:100%;height:38px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:13px var(--mono);outline:0}
+.modal input[type="text"]:focus{border-color:var(--accent)}
+.modal .chk{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--text);font-size:13px;cursor:pointer}
+.modal .chk input{width:16px;height:16px;accent-color:var(--accent)}
+.modal .err{color:var(--err);font-size:12px;min-height:18px;margin-top:6px}
+.modal .row{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.modal .row .btn{border-color:var(--line)}
+.modal .row .ok{background:var(--accent);color:#fff;border-color:transparent}
+.mlist{display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow:auto}
+.mli{height:40px;padding:0 12px;text-align:left;border-radius:8px;background:var(--panel2);color:var(--text);font-size:13.5px}
+.mli:active{background:var(--accent)}
+
+@media (max-width:820px){
+  .seg{display:flex}
+  main{flex-direction:column}
+  #paneEditor{border-right:0}
+  .btn .lbl,.run .lbl{display:none}
+  .btn{padding:0 8px}
+  .run{padding:0 10px}
+  body[data-view="editor"] #paneRight{display:none}
+  body[data-view="preview"] #paneEditor,
+  body[data-view="preview"] #paneConsole{display:none}
+  body[data-view="console"] #paneEditor,
+  body[data-view="console"] #panePreview{display:none}
+  body[data-view="console"] #paneConsole{border-top:0}
+}
+</style>
+</head>
+<body data-view="editor">
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <span data-icon="logo" data-size="24"></span>
+      <div class="bt"><span class="bn">HOTROCode</span><span class="bs">Powered by HOTRONv2.0</span></div>
+    </div>
+    <button class="btn" id="btnAuto" title="Auto run" aria-pressed="false"><span class="dot"></span><span class="lbl">Auto</span></button>
+    <button class="btn" id="btnSearch" title="Search (Ctrl+F)"><span data-icon="search"></span><span class="lbl">Search</span></button>
+    <button class="btn" id="btnMore" title="More"><span data-icon="more"></span></button>
+    <button class="run" id="btnRun" title="Run (Ctrl+Enter)"><span data-icon="play" data-size="14"></span><span class="lbl">Run</span></button>
+  </header>
+
+  <div class="tabbar">
+    <nav class="tabs" id="tabs"></nav>
+    <button class="add" id="btnAdd" title="New file"><span data-icon="plus"></span></button>
+  </div>
+
+  <div class="seg" id="seg">
+    <button data-v="editor" class="active"><span data-icon="code" data-size="16"></span>Editor</button>
+    <button data-v="preview"><span data-icon="eye" data-size="16"></span>Preview</button>
+    <button data-v="console"><span data-icon="terminal" data-size="16"></span>Console <span class="badge" id="badgeM">0</span></button>
+  </div>
+
+  <main>
+    <section id="paneEditor">
+      <div class="findbar" id="findbar" hidden>
+        <input id="fInput" type="text" placeholder="Search in code" spellcheck="false" autocomplete="off" autocapitalize="off">
+        <span class="fcount" id="fCount">0/0</span>
+        <button class="ibtn" id="fCase" title="Match case">Aa</button>
+        <button class="ibtn" id="fAll" title="Search in all files">All</button>
+        <button class="ibtn" id="fRepT" title="Replace"><span data-icon="swap" data-size="16"></span></button>
+        <button class="ibtn" id="fPrev" title="Previous (Shift+F3)"><span data-icon="up" data-size="16"></span></button>
+        <button class="ibtn" id="fNext" title="Next (F3)"><span data-icon="down" data-size="16"></span></button>
+        <button class="ibtn" id="fClose" title="Close (Esc)"><span data-icon="x" data-size="16"></span></button>
+        <div class="reprow" id="reprow" hidden>
+          <input id="rInput" type="text" placeholder="Replace with" spellcheck="false" autocomplete="off" autocapitalize="off">
+          <button class="tbtn" id="rOne">Replace</button>
+          <button class="tbtn" id="rAll">All</button>
+        </div>
+      </div>
+      <div class="editor-wrap">
+        <div class="gutter" id="gutter"><div id="gin"></div></div>
+        <div class="ed">
+          <pre id="hl" aria-hidden="true"><code id="hlc"></code></pre>
+          <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+        </div>
+      </div>
+      <div class="qk" id="qk" hidden></div>
+    </section>
+
+    <section id="paneRight">
+      <div id="panePreview">
+        <div class="panehead">
+          <span>Preview</span><span class="pv" id="pvName" hidden></span>
+          <span class="sp"></span>
+          <button id="btnExpand" title="Full screen"><span data-icon="expand" data-size="16"></span></button>
+        </div>
+        <iframe id="frame" sandbox="allow-scripts allow-modals allow-forms allow-popups" title="Preview"></iframe>
+      </div>
+      <div id="paneConsole">
+        <div class="panehead">
+          <span>Console</span><span class="badge" id="badge">0</span>
+          <span class="sp"></span>
+          <button id="btnClear" title="Clear console"><span data-icon="trash" data-size="16"></span></button>
+          <button id="btnConClose" class="only-fs" title="Close console"><span data-icon="x" data-size="16"></span></button>
+        </div>
+        <div id="console"></div>
+        <div class="repl">
+          <span class="rp">&gt;</span>
+          <input id="rin" type="text" placeholder="Run JavaScript in the preview" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+          <button id="rgo" title="Run"><span data-icon="play" data-size="14"></span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="pos">Ln 1, Col 1</span>
+    <span id="ftype">HTML</span>
+    <span class="sp">Ctrl + Enter to run</span>
+  </footer>
+</div>
+
+<div id="fsbar" hidden>
+  <button id="fsBack" title="Back to editor"><span data-icon="back" data-size="18"></span></button>
+  <span class="fsname" id="fsName"></span>
+  <button id="fsReload" title="Reload"><span data-icon="refresh" data-size="17"></span></button>
+  <button id="fsDev" title="Screen size"></button>
+  <button id="fsCon" title="Console"><span data-icon="terminal" data-size="17"></span><span class="fsbadge" id="fsBadge" hidden>0</span></button>
+</div>
+
+<div id="menu" hidden></div>
+<div id="ac" hidden></div>
+<input type="file" id="fileIn" multiple accept=".zip,.html,.htm,.css,.js,.mjs,.json,.svg,.txt,.md,.xml,.csv,.ts" hidden>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal">
+    <h3 id="mTitle"></h3>
+    <p id="mText"></p>
+    <input id="mInput" type="text" spellcheck="false" autocomplete="off">
+    <div class="mlist" id="mList" hidden></div>
+    <label class="chk" id="mOptWrap" hidden><input type="checkbox" id="mOpt"><span id="mOptText"></span></label>
+    <div class="err" id="mErr"></div>
+    <div class="row">
+      <button class="btn" id="mCancel">Cancel</button>
+      <button class="btn ok" id="mOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- SVG icons ---------- */
+const ICONS = {
+  logo:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 10l-2 2 2 2M15 10l2 2-2 2M13 9l-2 6"/>',
+  play:'<path d="M7 4.5v15l12-7.5z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  minus:'<path d="M5 12h14"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  upload:'<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
+  archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  external:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/>',
+  code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  terminal:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10l3 2-3 2M12 15h5"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  swap:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
+  up:'<path d="M6 15l6-6 6 6"/>',
+  down:'<path d="M6 9l6 6 6-6"/>',
+  more:'<circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/>',
+  back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+  slash:'<path d="M15 4L9 20"/>',
+  hash:'<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>',
+  format:'<path d="M4 6h16M4 12h10M4 18h14"/>',
+  wrap:'<path d="M8 4C5 4 5 6 5 8s0 4-2 4c2 0 2 2 2 4s0 4 3 4M16 4c3 0 3 2 3 4s0 4 2 4c-2 0-2 2-2 4s0 4-3 4"/>',
+  layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  tablet:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18h2"/>',
+  desk:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'
+};
+function icon(name, size){
+  size = size || 18;
+  return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>';
+}
+document.querySelectorAll('[data-icon]').forEach(function(el){
+  el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon, +el.dataset.size || 18));
+});
+
+/* ---------- State ---------- */
+const $ = function(id){ return document.getElementById(id); };
+const editor = $('editor'), gutter = $('gutter'), gin = $('gin'), hlc = $('hlc'),
+      tabsEl = $('tabs'), frame = $('frame'), consoleEl = $('console'), qk = $('qk');
+
+const SAMPLE = [
+  { name:'index.html', content:[
+    '<!DOCTYPE html>',
+    '<html lang="en">',
+    '<head>',
+    '  <meta charset="UTF-8">',
+    '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+    '  <title>My Page</title>',
+    '  <link rel="stylesheet" href="style.css">',
+    '</head>',
+    '<body>',
+    '  <main class="card">',
+    '    <h1>Hello, World</h1>',
+    '    <p>Count: <span id="count">0</span></p>',
+    '    <button id="btn">Increase</button>',
+    '  </main>',
+    '  <script src="script.js"><\/script>',
+    '</body>',
+    '</html>'
+  ].join('\n') },
+  { name:'style.css', content:[
+    'body {',
+    '  margin: 0;',
+    '  min-height: 100vh;',
+    '  display: grid;',
+    '  place-items: center;',
+    '  background: #0f172a;',
+    '  color: #e2e8f0;',
+    '  font-family: system-ui, sans-serif;',
+    '}',
+    '.card {',
+    '  padding: 24px 32px;',
+    '  border-radius: 14px;',
+    '  background: #1e293b;',
+    '  text-align: center;',
+    '}',
+    'button {',
+    '  padding: 8px 16px;',
+    '  border: 0;',
+    '  border-radius: 8px;',
+    '  background: #3b82f6;',
+    '  color: #fff;',
+    '  cursor: pointer;',
+    '}'
+  ].join('\n') },
+  { name:'script.js', content:[
+    'let count = 0;',
+    'const out = document.getElementById("count");',
+    '',
+    'document.getElementById("btn").addEventListener("click", function () {',
+    '  count++;',
+    '  out.textContent = count;',
+    '  console.log("count =", count);',
+    '});'
+  ].join('\n') }
+];
+
+const KEY = 'coderunner.v1';
+let state = null;
+let autoRun = false, autoTimer = null, msgCount = 0, hasErr = false, previewId = null;
+let errMarks = {}, lastSegs = [];
+
+function uid(){ return 'f' + Math.random().toString(36).slice(2, 9); }
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && Array.isArray(s.files) && s.files.length) return s;
+    }
+  }catch(e){}
+  const files = SAMPLE.map(function(f){ return { id:uid(), name:f.name, content:f.content }; });
+  return { files:files, active:files[0].id };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function cur(){ return state.files.find(function(f){ return f.id === state.active; }); }
+function extOf(name){ return (name.split('.').pop() || '').toLowerCase(); }
+function isHtml(name){ var e = extOf(name); return e === 'html' || e === 'htm'; }
+
+/* ---------- Syntax highlighting + color collection ---------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function sp(cls, s){ return '<span class="' + cls + '">' + esc(s) + '</span>'; }
+
+let COLS = [];
+function addColor(p, t){ COLS.push({ p:p, t:t }); }
+
+const NC_SKIP = new Set(['inherit','initial','unset','revert','currentcolor','transparent','canvas','canvastext','field','fieldtext',
+  'linktext','visitedtext','activetext','buttonface','buttontext','buttonborder','highlight','highlighttext','graytext','mark','marktext',
+  'accentcolor','accentcolortext','selecteditem','selecteditemtext']);
+const ncCache = Object.create(null);
+function validColor(c){ try{ return !!(window.CSS && CSS.supports('color', c)); }catch(e){ return false; } }
+function isNamedColor(w){
+  const k = w.toLowerCase();
+  if(k in ncCache) return ncCache[k];
+  const ok = /^[a-z]{3,20}$/.test(k) && !NC_SKIP.has(k) && validColor(k);
+  return (ncCache[k] = ok);
+}
+const COLOR_IN_STR = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?)\([^()]*\)/g;
+function scanColors(str, base){
+  COLOR_IN_STR.lastIndex = 0;
+  let m;
+  while((m = COLOR_IN_STR.exec(str))){
+    if(m[0].charAt(0) === '#' || validColor(m[0])) addColor(base + m.index, m[0]);
+  }
+}
+
+/* ----- JavaScript ----- */
+const JS_KW = new Set('const let var function return if else for while do switch case break continue try catch finally throw new class extends super import export default async await yield typeof instanceof in of delete void'.split(' '));
+const JS_CONST = new Set('true false null undefined NaN Infinity this'.split(' '));
+const JS_RE = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\[\s\S])*`?)|(0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|([A-Za-z_$][\w$]*)|(\/)|(\s+)|([\s\S])/g;
+const RE_LIT = /\/(?![*\/])(?:[^\/\\\n\[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[a-z]*/y;
+const REGEX_PREV_KW = /^(return|typeof|case|do|else|in|of|new|delete|void|throw|yield|await)$/;
+
+function hlJS(code, base){
+  JS_RE.lastIndex = 0;
+  let out = '', plain = '', m, last = '';
+  function flush(){ if(plain){ out += esc(plain); plain = ''; } }
+  while((m = JS_RE.exec(code)) !== null){
+    if(m[1] !== undefined){ flush(); out += sp('hc', m[0]); }
+    else if(m[2] !== undefined){ flush(); out += sp('hs', m[0]); scanColors(m[0], base + m.index); last = '"'; }
+    else if(m[3] !== undefined){ flush(); out += sp('hn', m[0]); last = '0'; }
+    else if(m[4] !== undefined){
+      flush();
+      const w = m[4];
+      let cls = '';
+      if(JS_KW.has(w)) cls = 'hk';
+      else if(JS_CONST.has(w)) cls = 'hv';
+      else {
+        let q = JS_RE.lastIndex;
+        while(q < code.length && (code.charAt(q) === ' ' || code.charAt(q) === '\t')) q++;
+        if(code.charAt(q) === '(') cls = 'hf';
+        else if(w.length > 1 && /^[A-Z]/.test(w)) cls = 'hy';
+      }
+      out += cls ? sp(cls, w) : esc(w);
+      last = w;
+    }
+    else if(m[5] !== undefined){
+      const ok = !last || /^[(,=:\[!&|?{};+\-*%<>~^]$/.test(last) || REGEX_PREV_KW.test(last);
+      if(ok){
+        RE_LIT.lastIndex = m.index;
+        const r = RE_LIT.exec(code);
+        if(r){
+          flush(); out += sp('hr', r[0]);
+          JS_RE.lastIndex = m.index + r[0].length;
+          last = '0';
+          continue;
+        }
+      }
+      plain += '/'; last = '/';
+    }
+    else if(m[6] !== undefined){ plain += m[0]; }
+    else { plain += m[0]; last = m[0]; }
+  }
+  flush();
+  return out;
+}
+
+/* ----- CSS ----- */
+const CSS_CONTAINERS = new Set(['media','supports','layer','container','keyframes','-webkit-keyframes','scope','starting-style']);
+const COLOR_FUNCS = new Set(['rgb','rgba','hsl','hsla','hwb','lab','lch','oklab','oklch','color']);
+const CSS_RE = /(\/\*[\s\S]*?(?:\*\/|$))|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|(@[\w-]+)|([{}])|(;)|(:)|(#[\w-]+)|((?:\d+\.?\d*|\.\d+)(?:[a-zA-Z%]+)?)|(!\s*important)|(-{0,2}[A-Za-z_][\w-]*)|(\.[A-Za-z_][\w-]*)|(\s+)|([\s\S])/g;
+const PAREN = /\([^()]*\)/y;
+const HEX_OK = /^#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})$/;
+
+function hlCSS(code, base, startDecl){
+  CSS_RE.lastIndex = 0;
+  const stack = startDecl ? ['d'] : [];
+  let out = '', plain = '', m, afterColon = false, preludeAt = false, atName = '', pseudo = false;
+  function flush(){ if(plain){ out += esc(plain); plain = ''; } }
+  while((m = CSS_RE.exec(code)) !== null){
+    const inDecl = stack.length > 0 && stack[stack.length - 1] === 'd';
+    const w = m[0];
+    if(m[1] !== undefined){ flush(); out += sp('hc', w); }
+    else if(m[2] !== undefined){ flush(); out += sp('hs', w); }
+    else if(m[3] !== undefined){
+      flush(); out += sp('hk', w);
+      if(!inDecl){ preludeAt = true; atName = w.slice(1).toLowerCase(); }
+    }
+    else if(m[4] !== undefined){
+      plain += w;
+      if(w === '{') stack.push(preludeAt && CSS_CONTAINERS.has(atName) ? 'c' : 'd');
+      else stack.pop();
+      afterColon = false; preludeAt = false; atName = ''; pseudo = false;
+    }
+    else if(m[5] !== undefined){ plain += w; afterColon = false; }
+    else if(m[6] !== undefined){
+      plain += w;
+      if(inDecl) afterColon = true; else if(!preludeAt) pseudo = true;
+    }
+    else if(m[7] !== undefined){
+      flush();
+      if(inDecl && afterColon){
+        out += sp('hn', w);
+        if(HEX_OK.test(w)) addColor(base + m.index, w);
+      } else if(!inDecl){ out += sp('hd', w); }
+      else out += esc(w);
+    }
+    else if(m[8] !== undefined){ flush(); out += sp('hn', w); }
+    else if(m[9] !== undefined){ flush(); out += sp('hk', w); }
+    else if(m[10] !== undefined){
+      flush();
+      let cls = '';
+      if(inDecl){
+        if(!afterColon || w.slice(0, 2) === '--') cls = 'ha';
+        else if(code.charAt(CSS_RE.lastIndex) === '('){
+          cls = 'hf';
+          if(COLOR_FUNCS.has(w.toLowerCase())){
+            PAREN.lastIndex = CSS_RE.lastIndex;
+            const r = PAREN.exec(code);
+            if(r && validColor(w + r[0])) addColor(base + m.index, w + r[0]);
+          }
+        }
+        else if(isNamedColor(w)) addColor(base + m.index, w);
+      } else if(!preludeAt){
+        if(pseudo){ cls = 'hd'; pseudo = false; } else cls = 'ht';
+      }
+      out += cls ? sp(cls, w) : esc(w);
+    }
+    else if(m[11] !== undefined){ flush(); out += !inDecl ? sp('hd', w) : esc(w); }
+    else { plain += w; }
+  }
+  flush();
+  return out;
+}
+
+/* ----- HTML ----- */
+const TAG_RE = /<(\/?)([A-Za-z][\w:-]*)/y;
+const ATTR_RE = /(\s+)|([^\s=>"'\/]+)|(=)|("[^"]*"?|'[^']*'?)|(\/)|(>)/y;
+const COLOR_ATTRS = /^(fill|stroke|color|bgcolor|stop-color|flood-color|lighting-color)$/;
+
+function hlHTML(code, base){
+  const n = code.length;
+  let i = 0, out = '';
+  while(i < n){
+    const lt = code.indexOf('<', i);
+    if(lt < 0){ out += esc(code.slice(i)); break; }
+    out += esc(code.slice(i, lt));
+    if(code.startsWith('<!--', lt)){
+      let e = code.indexOf('-->', lt + 4); e = e < 0 ? n : e + 3;
+      out += sp('hc', code.slice(lt, e)); i = e; continue;
+    }
+    const c1 = code.charAt(lt + 1);
+    if(c1 === '!' || c1 === '?'){
+      let e = code.indexOf('>', lt); e = e < 0 ? n : e + 1;
+      out += sp('hp', code.slice(lt, e)); i = e; continue;
+    }
+    TAG_RE.lastIndex = lt;
+    const tm = TAG_RE.exec(code);
+    if(!tm){ out += '&lt;'; i = lt + 1; continue; }
+    const name = tm[2].toLowerCase();
+    out += sp('hp', '<' + tm[1]) + sp('ht', tm[2]);
+    let j = lt + tm[0].length, prevName = '', closed = false;
+    while(j < n){
+      ATTR_RE.lastIndex = j;
+      const am = ATTR_RE.exec(code);
+      if(!am) break;
+      j += am[0].length;
+      if(am[1] !== undefined) out += esc(am[0]);
+      else if(am[2] !== undefined){ out += sp('ha', am[0]); prevName = am[0].toLowerCase(); }
+      else if(am[3] !== undefined) out += sp('hp', '=');
+      else if(am[4] !== undefined){
+        const raw = am[0], q = raw.charAt(0);
+        const hasEnd = raw.length > 1 && raw.charAt(raw.length - 1) === q;
+        const inner = raw.slice(1, hasEnd ? raw.length - 1 : raw.length);
+        const innerBase = base + j - raw.length + 1;
+        if(prevName === 'style'){
+          out += sp('hs', q) + hlCSS(inner, innerBase, true) + (hasEnd ? sp('hs', q) : '');
+        } else {
+          out += sp('hs', raw);
+          scanColors(inner, innerBase);
+          const tr = inner.trim();
+          if(COLOR_ATTRS.test(prevName) && tr && isNamedColor(tr)) addColor(innerBase + inner.indexOf(tr), tr);
+        }
+      }
+      else if(am[5] !== undefined) out += sp('hp', '/');
+      else { out += sp('hp', '>'); closed = true; break; }
+    }
+    i = j;
+    if(closed && !tm[1] && (name === 'script' || name === 'style')){
+      const k = code.slice(i).search(new RegExp('</' + name, 'i'));
+      const end = k < 0 ? n : i + k;
+      const raw = code.slice(i, end);
+      out += name === 'style' ? hlCSS(raw, base + i, false) : hlJS(raw, base + i);
+      i = end;
+    }
+  }
+  return out;
+}
+
+function highlightAll(){
+  const text = editor.value, ext = extOf(cur().name);
+  COLS = [];
+  let html;
+  if(text.length > 300000) html = esc(text);
+  else if(ext === 'html' || ext === 'htm' || ext === 'svg' || ext === 'xml') html = hlHTML(text, 0);
+  else if(ext === 'css') html = hlCSS(text, 0, false);
+  else if(ext === 'js' || ext === 'mjs' || ext === 'json' || ext === 'ts') html = hlJS(text, 0);
+  else html = esc(text);
+  hlc.innerHTML = html + '\n';
+}
+function attrEsc(s){ return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+/* line numbers + color squares + error line marker */
+function updateGutter(){
+  const lines = editor.value.split('\n');
+  const eLine = errMarks[state.active] || 0;
+  let html = '', ci = 0, pos = 0;
+  for(let i = 0; i < lines.length; i++){
+    const end = pos + lines[i].length;
+    let sw = '', cnt = 0;
+    while(ci < COLS.length && COLS[ci].p <= end){
+      const c = COLS[ci++];
+      if(c.p >= pos && cnt < 3){
+        cnt++;
+        const a = attrEsc(c.t);
+        sw += '<i class="sw" style="background:' + a + '" data-c="' + a + '" data-p="' + c.p + '" data-l="' + c.t.length + '"></i>';
+      }
+    }
+    html += '<div class="gl' + (eLine === i + 1 ? ' gerr' : '') + '"><span class="gs">' + sw + '</span><span class="gn">' + (i + 1) + '</span></div>';
+    pos = end + 1;
+  }
+  gin.innerHTML = html;
+}
+function syncScroll(){
+  gin.style.transform = 'translateY(' + (-editor.scrollTop) + 'px)';
+  hlc.style.transform = 'translate(' + (-editor.scrollLeft) + 'px,' + (-editor.scrollTop) + 'px)';
+}
+function renderNow(){ highlightAll(); updateGutter(); syncScroll(); }
+let rafId = 0;
+function renderSoon(){
+  if(editor.value.length < 80000){ renderNow(); return; }
+  if(rafId) return;
+  rafId = requestAnimationFrame(function(){ rafId = 0; renderNow(); });
+}
+
+/* tap a color square to pick a new color */
+const picker = document.createElement('input');
+picker.type = 'color';
+picker.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+document.body.appendChild(picker);
+let pk = null;
+function toHex(c){
+  const cv = toHex.cv || (toHex.cv = document.createElement('canvas'));
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#000000';
+  ctx.fillStyle = c;
+  const v = ctx.fillStyle;
+  if(v.charAt(0) === '#') return v.length === 7 ? v : '#000000';
+  const m = v.match(/[\d.]+/g);
+  if(!m || m.length < 3) return '#000000';
+  return '#' + m.slice(0, 3).map(function(x){ return ('0' + Math.round(+x).toString(16)).slice(-2); }).join('');
+}
+gutter.addEventListener('click', function(e){
+  const s = e.target.closest('.sw');
+  if(!s) return;
+  pk = { pos:+s.dataset.p, len:+s.dataset.l };
+  picker.value = toHex(s.dataset.c);
+  picker.click();
+});
+picker.addEventListener('input', function(){
+  if(!pk) return;
+  const hex = picker.value;
+  editor.setRangeText(hex, pk.pos, pk.pos + pk.len, 'end');
+  pk.len = hex.length;
+  fireInput();
+});
+
+/* ---------- Undo / Redo (own history, so it works with auto-pair and suggestions) ---------- */
+const histories = {};
+function H(){
+  const id = state.active;
+  return histories[id] || (histories[id] = { a:[{ v:cur().content, s:0, e:0 }], i:0, t:0, typed:false });
+}
+function histRecord(type){
+  const h = H(), v = editor.value;
+  if(h.a[h.i] && h.a[h.i].v === v) return;
+  const snap = { v:v, s:editor.selectionStart, e:editor.selectionEnd };
+  const now = Date.now();
+  const typed = type === 'insertText' || type === 'deleteContentBackward' || type === 'insertCompositionText';
+  if(typed && h.typed && h.i > 0 && now - h.t < 700){
+    h.a[h.i] = snap;
+  } else {
+    h.a.length = h.i + 1;
+    h.a.push(snap);
+    if(h.a.length > 200) h.a.shift();
+    h.i = h.a.length - 1;
+  }
+  h.t = now; h.typed = typed;
+}
+function applyHist(s){
+  editor.value = s.v;
+  cur().content = s.v;
+  editor.setSelectionRange(s.s, s.e);
+  renderNow(); updatePos(); save(); hideAc();
+  H().typed = false;
+  autoSoon();
+}
+function undo(){ const h = H(); if(h.i <= 0) return; h.i--; applyHist(h.a[h.i]); }
+function redo(){ const h = H(); if(h.i >= h.a.length - 1) return; h.i++; applyHist(h.a[h.i]); }
+
+/* ---------- Tabs & editor ---------- */
+function renderTabs(){
+  tabsEl.innerHTML = '';
+  state.files.forEach(function(f){
+    const t = document.createElement('div');
+    t.className = 'tab' + (f.id === state.active ? ' active' : '');
+    t.innerHTML = icon('file', 14);
+    t.querySelector('svg').setAttribute('class', 'ext-' + extOf(f.name));
+    const s = document.createElement('span'); s.textContent = f.name; t.appendChild(s);
+    const x = document.createElement('button');
+    x.className = 'tab-x'; x.title = 'Delete file'; x.innerHTML = icon('x', 14);
+    x.onclick = function(e){ e.stopPropagation(); askDelete(f); };
+    t.appendChild(x);
+    t.onclick = function(){ openFile(f.id); };
+    tabsEl.appendChild(t);
+  });
+  const a = tabsEl.querySelector('.active');
+  if(a) a.scrollIntoView({ block:'nearest', inline:'nearest' });
+  $('ftype').textContent = extOf(cur().name).toUpperCase();
+}
+function updatePos(){
+  const v = editor.value.slice(0, editor.selectionStart);
+  const ln = v.split('\n').length;
+  const col = v.length - v.lastIndexOf('\n');
+  $('pos').textContent = 'Ln ' + ln + ', Col ' + col;
+}
+function openFile(id){
+  hideAc();
+  state.active = id;
+  editor.value = cur().content;
+  editor.scrollTop = 0; editor.scrollLeft = 0;
+  H();
+  renderNow(); updatePos(); renderTabs(); save();
+}
+function fireInput(t){
+  editor.dispatchEvent(t ? new InputEvent('input', { inputType:t }) : new Event('input'));
+}
+function autoSoon(){
+  if(!autoRun) return;
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(function(){ run(false); }, 600);
+}
+
+/* real font metrics: line height and character width */
+let charW = 7.8, lineH = 20;
+function measureChar(){
+  const s = document.createElement('div');
+  s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:var(--fs)/var(--lh) ' + getComputedStyle(editor).fontFamily;
+  s.textContent = 'x'.repeat(50) + '\nx\nx\nx';
+  document.body.appendChild(s);
+  const r = s.getBoundingClientRect();
+  s.remove();
+  if(r.width / 50 > 3) charW = r.width / 50;
+  if(r.height / 4 > 8) lineH = r.height / 4;
+}
+let fontPx = 13;
+function setFont(px){
+  fontPx = Math.max(10, Math.min(22, px));
+  const st = document.documentElement.style;
+  st.setProperty('--fs', fontPx + 'px');
+  st.setProperty('--lh', Math.round(fontPx * 1.54) + 'px');
+  try{ localStorage.setItem('coderunner.font', String(fontPx)); }catch(e){}
+  const z = $('fsz'); if(z) z.textContent = fontPx;
+  measureChar(); renderNow();
+}
+
+editor.addEventListener('input', function(e){
+  cur().content = editor.value;
+  histRecord(e.inputType);
+  renderSoon(); updatePos(); save();
+  if(!findbar.hidden && fq){ computeMatches(); fIdx = -1; updateCount(); }
+  const t = e.inputType;
+  if(t === 'insertText' || t === 'insertCompositionText' || t === 'deleteContentBackward') showAc(); else hideAc();
+  autoSoon();
+});
+editor.addEventListener('scroll', function(){ syncScroll(); hideAc(); });
+editor.addEventListener('click', hideAc);
+['keyup','click','focus'].forEach(function(ev){ editor.addEventListener(ev, updatePos); });
+window.addEventListener('resize', hideAc);
+
+/* quick keys bar: shows above the keyboard on touch devices */
+const coarse = window.matchMedia('(pointer:coarse)');
+editor.addEventListener('focus', function(){ if(coarse.matches && !fsOn) qk.hidden = false; });
+editor.addEventListener('blur', function(){ qk.hidden = true; hideAc(); });
+qk.addEventListener('mousedown', function(e){ e.preventDefault(); });
+const QK = ['<','>','/','{','}','(',')','[',']',';',':','"',"'",'=','#','.',',','!','$','`','&','|','_','-','+','*','%','\\','?','@'];
+(function(){
+  function add(html, fn){
+    const b = document.createElement('button');
+    b.type = 'button'; b.innerHTML = html;
+    b.addEventListener('click', fn);
+    qk.appendChild(b);
+  }
+  add(icon('undo', 16), undo);
+  add(icon('redo', 16), redo);
+  add('Tab', function(){ editor.focus(); doTab(false); });
+  QK.forEach(function(ch){ add(esc(ch), function(){ typeChar(ch); }); });
+})();
+function typeChar(ch){
+  editor.focus();
+  if(!handleTyped(ch)){
+    editor.setRangeText(ch, editor.selectionStart, editor.selectionEnd, 'end');
+    fireInput('insertText');
+  }
+}
+
+/* ---------- Auto close brackets, quotes and tags ---------- */
+const PAIRS = { '(':')', '[':']', '{':'}', '"':'"', "'":"'", '`':'`' };
+const CLOSERS = ')]}"\'`';
+const VOID = ['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'];
+
+function handleTyped(ch){
+  const v = editor.value, s = editor.selectionStart, en = editor.selectionEnd;
+
+  if(ch === '>'){
+    if(['html','htm','svg','xml'].indexOf(extOf(cur().name)) < 0) return false;
+    if(s !== en) return false;
+    const before = v.slice(0, s);
+    const lt = before.lastIndexOf('<');
+    if(lt < 0) return false;
+    const seg = before.slice(lt);
+    const m = seg.match(/^<([a-zA-Z][\w:.-]*)(\s[^<>]*)?$/);
+    if(!m) return false;
+    if(/\/\s*$/.test(seg)) return false;
+    if(VOID.indexOf(m[1].toLowerCase()) > -1) return false;
+    editor.setRangeText('></' + m[1] + '>', s, s, 'end');
+    editor.setSelectionRange(s + 1, s + 1);
+    fireInput();
+    return true;
+  }
+
+  const next = v.charAt(en), prev = v.charAt(s - 1);
+
+  if(s === en && CLOSERS.indexOf(ch) > -1 && next === ch){
+    editor.setSelectionRange(s + 1, s + 1);
+    hideAc(); updatePos();
+    return true;
+  }
+  if(!PAIRS[ch]) return false;
+
+  if(s !== en){
+    const sel = v.slice(s, en);
+    editor.setRangeText(ch + sel + PAIRS[ch], s, en, 'end');
+    editor.setSelectionRange(s + 1, s + 1 + sel.length);
+    fireInput();
+    return true;
+  }
+
+  const isQuote = (ch === '"' || ch === "'" || ch === '`');
+  if(isQuote && /\w/.test(prev)) return false;
+  if(/\w/.test(next)) return false;
+
+  editor.setRangeText(ch + PAIRS[ch], s, en, 'end');
+  editor.setSelectionRange(s + 1, s + 1);
+  fireInput();
+  return true;
+}
+
+editor.addEventListener('beforeinput', function(e){
+  if(e.inputType === 'historyUndo'){ e.preventDefault(); undo(); return; }
+  if(e.inputType === 'historyRedo'){ e.preventDefault(); redo(); return; }
+
+  if(e.inputType === 'deleteContentBackward'){
+    const v = editor.value, s = editor.selectionStart;
+    if(s === editor.selectionEnd && s > 0){
+      const p = v.charAt(s - 1);
+      if(PAIRS[p] && PAIRS[p] === v.charAt(s)){
+        e.preventDefault();
+        editor.setRangeText('', s - 1, s + 1, 'end');
+        fireInput();
+      }
+    }
+    return;
+  }
+  if(e.inputType !== 'insertText' || !e.data || e.data.length !== 1) return;
+  if(handleTyped(e.data)) e.preventDefault();
+});
+
+/* ---------- Line tools ---------- */
+function lineRange(){
+  const v = editor.value, s = editor.selectionStart, e = editor.selectionEnd;
+  const a = v.lastIndexOf('\n', s - 1) + 1;
+  let b = v.indexOf('\n', e);
+  if(b < 0) b = v.length;
+  return [a, b];
+}
+function duplicateLine(){
+  const r = lineRange(), v = editor.value, s = editor.selectionStart;
+  const txt = v.slice(r[0], r[1]);
+  editor.setRangeText('\n' + txt, r[1], r[1], 'end');
+  const p = s + txt.length + 1;
+  editor.setSelectionRange(p, p);
+  fireInput();
+}
+function deleteLine(){
+  const r = lineRange(), v = editor.value;
+  let a = r[0], b = r[1];
+  if(b < v.length) b++; else if(a > 0) a--;
+  editor.setRangeText('', a, b, 'end');
+  editor.setSelectionRange(a, a);
+  fireInput();
+}
+function indentLines(out){
+  const r = lineRange(), v = editor.value;
+  const lines = v.slice(r[0], r[1]).split('\n');
+  const txt = lines.map(function(l){ return out ? l.replace(/^ {1,2}/, '') : '  ' + l; }).join('\n');
+  editor.setRangeText(txt, r[0], r[1], 'end');
+  editor.setSelectionRange(r[0], r[0] + txt.length);
+  fireInput();
+}
+function commentMode(){
+  const ext = extOf(cur().name);
+  if(ext === 'css') return 'css';
+  if(ext === 'html' || ext === 'htm' || ext === 'svg' || ext === 'xml'){
+    const b = editor.value.slice(0, editor.selectionStart);
+    if(inRegion(b, 'style')) return 'css';
+    if(inRegion(b, 'script')) return 'js';
+    return 'html';
+  }
+  return 'js';
+}
+function toggleComment(){
+  const mode = commentMode(), r = lineRange(), v = editor.value;
+  const lines = v.slice(r[0], r[1]).split('\n');
+  const blank = function(l){ return !l.trim(); };
+  let all, nl;
+  if(mode === 'js'){
+    all = lines.every(function(l){ return blank(l) || /^\s*\/\//.test(l); });
+    nl = lines.map(function(l){ return blank(l) ? l : all ? l.replace(/^(\s*)\/\/ ?/, '$1') : l.replace(/^(\s*)/, '$1// '); });
+  } else {
+    const re = mode === 'css' ? /^\s*\/\*.*\*\/\s*$/ : /^\s*<!--.*-->\s*$/;
+    const un = mode === 'css' ? /^(\s*)\/\* ?(.*?) ?\*\/\s*$/ : /^(\s*)<!-- ?(.*?) ?-->\s*$/;
+    all = lines.every(function(l){ return blank(l) || re.test(l); });
+    nl = lines.map(function(l){
+      if(blank(l)) return l;
+      if(all) return l.replace(un, '$1$2');
+      return l.replace(/^(\s*)(.*\S)\s*$/, mode === 'css' ? '$1/* $2 */' : '$1<!-- $2 -->');
+    });
+  }
+  const txt = nl.join('\n');
+  editor.setRangeText(txt, r[0], r[1], 'end');
+  editor.setSelectionRange(r[0], r[0] + txt.length);
+  fireInput();
+}
+function gotoLine(n, focus){
+  const lines = editor.value.split('\n');
+  n = Math.max(1, Math.min(n, lines.length));
+  let pos = 0;
+  for(let i = 0; i < n - 1; i++) pos += lines[i].length + 1;
+  reveal(pos, 0, focus !== false);
+}
+
+/* ---------- Wrap selection with a tag ---------- */
+function doWrap(){
+  modal({ title:'Wrap with tag', input:true, value:'div', okText:'Wrap', onOk:function(abbr){
+    const nodes = emParse(abbr);
+    if(!nodes || nodes.length !== 1 || nodes[0].kids.length || nodes[0].text) return 'Use a simple tag, e.g. div.box';
+    const parts = emRender(nodes, 0).split('\u0001');
+    if(parts.length !== 2) return 'Use a simple tag, e.g. div.box';
+    const v = editor.value;
+    let s = editor.selectionStart, e = editor.selectionEnd;
+    if(s === e){
+      const r = lineRange();
+      s = r[0] + (v.slice(r[0], r[1]).match(/^[ \t]*/)[0].length);
+      e = r[1];
+    }
+    const sel = v.slice(s, e);
+    const indent = (v.slice(v.lastIndexOf('\n', s - 1) + 1, s).match(/^[ \t]*/) || [''])[0];
+    let txt;
+    if(sel.indexOf('\n') < 0) txt = parts[0] + sel + parts[1];
+    else {
+      txt = parts[0] + '\n' + sel.split('\n').map(function(l, i){
+        return i === 0 ? indent + '  ' + l.replace(/^\s+/, '') : '  ' + l;
+      }).join('\n') + '\n' + indent + parts[1];
+    }
+    editor.setRangeText(txt, s, e, 'end');
+    fireInput();
+  }});
+}
+
+/* ---------- Format code ---------- */
+function fmtCSS(src){
+  let out = '', cur = '', ind = 0, par = 0, i = 0;
+  const n = src.length;
+  const pad = function(){ return '  '.repeat(ind); };
+  const decl = function(s){ return s.replace(/\s+/g, ' ').replace(/^([^:{]+?)\s*:\s*/, '$1: ').trim(); };
+  const flushDecl = function(){ const t = cur.trim(); if(t) out += pad() + decl(t) + ';\n'; cur = ''; };
+  while(i < n){
+    const c = src.charAt(i);
+    if(c === '/' && src.charAt(i + 1) === '*'){
+      let e = src.indexOf('*/', i + 2); e = e < 0 ? n : e + 2;
+      const cm = src.slice(i, e);
+      if(!cur.trim()) out += pad() + cm + '\n'; else cur += cm;
+      i = e; continue;
+    }
+    if(c === '"' || c === "'"){
+      let j = i + 1;
+      while(j < n && src.charAt(j) !== c){ if(src.charAt(j) === '\\') j++; j++; }
+      cur += src.slice(i, j + 1); i = j + 1; continue;
+    }
+    if(c === '(') par++; else if(c === ')') par = Math.max(0, par - 1);
+    if(par === 0 && c === '{'){
+      out += pad() + cur.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ').trim() + ' {\n';
+      ind++; cur = ''; i++; continue;
+    }
+    if(par === 0 && c === ';'){ flushDecl(); i++; continue; }
+    if(par === 0 && c === '}'){
+      flushDecl(); ind = Math.max(0, ind - 1);
+      out += pad() + '}\n';
+      if(ind === 0) out += '\n';
+      i++; continue;
+    }
+    cur += c; i++;
+  }
+  flushDecl();
+  return out.replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
+function fmtJS(src){
+  const lines = src.split('\n');
+  const L = lines.map(function(){ return { open:0, close:0, lead:0, sig:false, inside:false }; });
+  JS_RE.lastIndex = 0;
+  let m, line = 0, last = '';
+  while((m = JS_RE.exec(src)) !== null){
+    const tok = m[0];
+    if(m[6] !== undefined){ line += (tok.match(/\n/g) || []).length; continue; }
+    if(m[1] !== undefined || m[2] !== undefined){
+      const nl = (tok.match(/\n/g) || []).length;
+      L[line].sig = true;
+      for(let k = 1; k <= nl; k++) L[line + k].inside = true;
+      line += nl;
+      L[line].sig = true;
+      last = '"';
+      continue;
+    }
+    if(m[5] !== undefined){
+      const ok = !last || /^[(,=:\[!&|?{};+\-*%<>~^]$/.test(last) || REGEX_PREV_KW.test(last);
+      if(ok){
+        RE_LIT.lastIndex = m.index;
+        const r = RE_LIT.exec(src);
+        if(r){ JS_RE.lastIndex = m.index + r[0].length; L[line].sig = true; last = '0'; continue; }
+      }
+      L[line].sig = true; last = '/';
+      continue;
+    }
+    if(m[3] !== undefined){ L[line].sig = true; last = '0'; continue; }
+    if(m[4] !== undefined){ L[line].sig = true; last = tok; continue; }
+    if(tok === '{' || tok === '[' || tok === '('){ L[line].open++; L[line].sig = true; }
+    else if(tok === '}' || tok === ']' || tok === ')'){ L[line].close++; if(!L[line].sig) L[line].lead++; }
+    else L[line].sig = true;
+    last = tok;
+  }
+  let depth = 0;
+  const out = [];
+  for(let i = 0; i < lines.length; i++){
+    const t = lines[i].trim();
+    if(L[i].inside) out.push(lines[i].replace(/\s+$/, ''));
+    else if(!t) out.push('');
+    else out.push('  '.repeat(Math.max(0, depth - L[i].lead)) + t);
+    depth = Math.max(0, depth + L[i].open - L[i].close);
+  }
+  return out.join('\n');
+}
+function fmtHTML(src){
+  if(/<(pre|textarea)\b/i.test(src)) return null;
+  const raws = [];
+  src = src.replace(/(<(script|style)\b[^>]*>)([\s\S]*?)(<\/\2\s*>)/gi, function(m, o, t, c, cl){
+    if(/\bsrc\s*=/i.test(o) || !c.trim()) return m;
+    raws.push({ t:t.toLowerCase(), c:c });
+    return o + '\n\u0002' + (raws.length - 1) + '\u0002\n' + cl;
+  });
+  const VO = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/i;
+  const tags = [], tre = /<!--[\s\S]*?-->|<(\/?)([A-Za-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
+  let m;
+  while((m = tre.exec(src)) !== null){
+    if(m[2] === undefined) continue;
+    let d = 0;
+    if(m[1]) d = -1; else if(!VO.test(m[2]) && !/\/\s*$/.test(m[3])) d = 1;
+    tags.push({ p:m.index, d:d });
+  }
+  const lines = src.split('\n');
+  let off = 0, ti = 0, depth = 0;
+  const out = [];
+  for(let i = 0; i < lines.length; i++){
+    const line = lines[i], t = line.trim(), end = off + line.length;
+    let net = 0;
+    while(ti < tags.length && tags[ti].p <= end){ net += tags[ti].d; ti++; }
+    if(!t) out.push('');
+    else if(/^\u0002\d+\u0002$/.test(t)){
+      const r = raws[+t.slice(1, -1)];
+      const body = (r.t === 'style' ? fmtCSS(r.c) : fmtJS(r.c.trim())).replace(/\n+$/, '');
+      body.split('\n').forEach(function(l){ out.push(l ? '  '.repeat(depth) + l : ''); });
+    } else {
+      const lead = (t.match(/^(<\/[^>]*>\s*)+/) || [''])[0];
+      const nLead = (lead.match(/<\//g) || []).length;
+      out.push('  '.repeat(Math.max(0, depth - nLead)) + t);
+    }
+    depth = Math.max(0, depth + net);
+    off = end + 1;
+  }
+  return out.join('\n');
+}
+function formatCode(){
+  const ext = extOf(cur().name), v = editor.value;
+  let r = null;
+  try{
+    if(ext === 'css') r = fmtCSS(v);
+    else if(ext === 'html' || ext === 'htm' || ext === 'svg' || ext === 'xml') r = fmtHTML(v);
+    else if(ext === 'json'){ try{ r = JSON.stringify(JSON.parse(v), null, 2) + '\n'; }catch(e){ r = fmtJS(v); } }
+    else if(ext === 'js' || ext === 'mjs' || ext === 'ts') r = fmtJS(v);
+  }catch(e){ r = null; }
+  if(r === null){
+    modal({ title:'Format code', text:'This file cannot be formatted (unsupported type, or it contains <pre> / <textarea>).', input:false, okText:'OK', onOk:function(){} });
+    return;
+  }
+  if(r === v) return;
+  const pos = Math.min(editor.selectionStart, r.length);
+  editor.value = r;
+  editor.setSelectionRange(pos, pos);
+  fireInput();
+}
+
+/* ---------- Emmet (short): div.box>p*3 + Tab ---------- */
+const E_VOID = ['img','input','br','hr','meta','link'];
+const E_DEF = { a:' href=""', img:' src="" alt=""', link:' rel="stylesheet" href=""', input:' type="text"' };
+function emParse(s){
+  let i = 0;
+  function el(){
+    const m0 = /^[a-zA-Z][\w:-]*/.exec(s.slice(i));
+    let tag = '';
+    if(m0){ tag = m0[0]; i += tag.length; }
+    const n = { tag:tag, id:'', cls:[], attrs:'', text:'', times:1, kids:[] };
+    let any = !!tag;
+    for(;;){
+      const c = s.charAt(i);
+      if(c === '#' || c === '.'){
+        const m = /^[\w-]+/.exec(s.slice(i + 1));
+        if(!m) return null;
+        if(c === '#') n.id = m[0]; else n.cls.push(m[0]);
+        i += 1 + m[0].length; any = true;
+      } else if(c === '['){
+        const e = s.indexOf(']', i);
+        if(e < 0) return null;
+        n.attrs += ' ' + s.slice(i + 1, e).trim().split(/\s+/).map(function(x){
+          return /=/.test(x) ? x.replace(/=([^"']+)$/, '="$1"') : x + '=""';
+        }).join(' ');
+        i = e + 1; any = true;
+      } else if(c === '{'){
+        const e = s.indexOf('}', i);
+        if(e < 0) return null;
+        n.text = s.slice(i + 1, e); i = e + 1; any = true;
+      } else if(c === '*'){
+        const m = /^\d+/.exec(s.slice(i + 1));
+        if(!m) return null;
+        n.times = Math.min(+m[0], 50); i += 1 + m[0].length;
+      } else break;
+    }
+    if(!any) return null;
+    if(!n.tag) n.tag = 'div';
+    return n;
+  }
+  function seq(){
+    const out = [];
+    for(;;){
+      const n = el();
+      if(!n) return null;
+      out.push(n);
+      const c = s.charAt(i);
+      if(c === '+'){ i++; continue; }
+      if(c === '>'){ i++; const k = seq(); if(!k) return null; n.kids = k; }
+      break;
+    }
+    return out;
+  }
+  const r = seq();
+  return (r && i === s.length) ? r : null;
+}
+function emRender(nodes, depth){
+  const pad = '  '.repeat(depth), out = [];
+  nodes.forEach(function(n){
+    for(let k = 1; k <= n.times; k++){
+      const num = function(t){ return t.replace(/\$/g, k); };
+      let a = '';
+      if(n.id) a += ' id="' + num(n.id) + '"';
+      if(n.cls.length) a += ' class="' + num(n.cls.join(' ')) + '"';
+      a += num(n.attrs);
+      if(!n.attrs && E_DEF[n.tag]) a += E_DEF[n.tag];
+      if(E_VOID.indexOf(n.tag) > -1){ out.push(pad + '<' + n.tag + a + '>'); continue; }
+      const text = num(n.text);
+      if(!n.kids.length) out.push(pad + '<' + n.tag + a + '>' + (text || '\u0001') + '</' + n.tag + '>');
+      else {
+        out.push(pad + '<' + n.tag + a + '>');
+        if(text) out.push(pad + '  ' + text);
+        out.push(emRender(n.kids, depth + 1));
+        out.push(pad + '</' + n.tag + '>');
+      }
+    }
+  });
+  return out.join('\n');
+}
+const E_BOILER = '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Document</title>\n</head>\n<body>\n  \u0001\n</body>\n</html>';
+function tryEmmet(){
+  if(!isHtml(cur().name)) return false;
+  const s = editor.selectionStart;
+  if(s !== editor.selectionEnd) return false;
+  const b = editor.value.slice(0, s);
+  if(b.lastIndexOf('<') > b.lastIndexOf('>')) return false;
+  if(inRegion(b, 'style') || inRegion(b, 'script')) return false;
+  const line = b.slice(b.lastIndexOf('\n') + 1);
+  const m = line.match(/(\S+)$/);
+  if(!m) return false;
+  const abbr = m[1];
+  let txt;
+  if(abbr === '!' || abbr === 'html:5') txt = E_BOILER;
+  else {
+    const simple = /^[a-zA-Z][\w:-]*$/.test(abbr);
+    if(simple && !HTML_TAGS.some(function(t){ return t.l === abbr; })) return false;
+    if(!simple && !/[.#>+*\[{]/.test(abbr)) return false;
+    const nodes = emParse(abbr);
+    if(!nodes) return false;
+    txt = emRender(nodes, 0);
+  }
+  const indent = (line.match(/^[ \t]*/) || [''])[0];
+  txt = txt.split('\n').join('\n' + indent);
+  const ci = txt.indexOf('\u0001');
+  txt = txt.replace(/\u0001/g, '');
+  const start = s - abbr.length;
+  editor.setRangeText(txt, start, s, 'end');
+  const p = ci < 0 ? start + txt.length : start + ci;
+  editor.setSelectionRange(p, p);
+  fireInput();
+  return true;
+}
+function doTab(shift){
+  if(shift){ indentLines(true); return; }
+  if(tryEmmet()) return;
+  if(editor.value.slice(editor.selectionStart, editor.selectionEnd).indexOf('\n') > -1){ indentLines(false); return; }
+  editor.setRangeText('  ', editor.selectionStart, editor.selectionEnd, 'end');
+  fireInput();
+}
+
+editor.addEventListener('keydown', function(e){
+  if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); run(true); return; }
+  if(e.ctrlKey || e.metaKey){
+    const k = e.key.toLowerCase();
+    if(k === 'z'){ e.preventDefault(); if(e.shiftKey) redo(); else undo(); return; }
+    if(k === 'y'){ e.preventDefault(); redo(); return; }
+    if(k === '/'){ e.preventDefault(); toggleComment(); return; }
+    if(k === 's'){ e.preventDefault(); return; }
+  }
+  if(e.key === 'F3'){ e.preventDefault(); if(fq) gotoMatch(fIdx + (e.shiftKey ? -1 : 1), true); return; }
+
+  if(acOpen){
+    if(e.key === 'ArrowDown'){ e.preventDefault(); acMove(1); return; }
+    if(e.key === 'ArrowUp'){ e.preventDefault(); acMove(-1); return; }
+    if((e.key === 'Tab' && !e.shiftKey) || (e.key === 'Enter' && acNav)){ e.preventDefault(); acAccept(); return; }
+    if(e.key === 'Escape'){ e.preventDefault(); hideAc(); return; }
+    if(['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].indexOf(e.key) > -1) hideAc();
+  }
+
+  if(e.key === 'Tab'){ e.preventDefault(); doTab(e.shiftKey); return; }
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    const v = editor.value;
+    const s = editor.selectionStart, en = editor.selectionEnd;
+    const ls = v.lastIndexOf('\n', s - 1) + 1;
+    const indent = (v.slice(ls, s).match(/^[ \t]*/) || [''])[0];
+    const pb = v.charAt(s - 1), pa = v.charAt(en);
+    const between = (pb === '>' && v.slice(en, en + 2) === '</') ||
+      (!!pa && PAIRS[pb] && PAIRS[pb] === pa && pb !== '"' && pb !== "'" && pb !== '`');
+    if(between){
+      editor.setRangeText('\n' + indent + '  \n' + indent, s, en, 'end');
+      const p = s + 1 + indent.length + 2;
+      editor.setSelectionRange(p, p);
+    } else if(pb === '{'){
+      editor.setRangeText('\n' + indent + '  ', s, en, 'end');
+    } else {
+      editor.setRangeText('\n' + indent, s, en, 'end');
+    }
+    fireInput();
+  }
+});
+
+/* ---------- Suggestions (autocomplete popup) ---------- */
+const acEl = $('ac');
+let acOpen = false, acItems = [], acIdx = 0, acPlen = 0, acNav = false;
+
+function mk(l, t, i, b){ return { l:l, t:t, i:(i == null ? l : i), b:b || 0 }; }
+
+const HTML_TAGS = ('div span p a img button input label form h1 h2 h3 h4 h5 h6 ul ol li table thead tbody tr td th ' +
+  'section article header footer nav main aside canvas svg path circle rect line g video audio source iframe select option ' +
+  'textarea script style link meta title head body html br hr strong em small code pre blockquote details summary dialog ' +
+  'figure figcaption template i b u').split(' ').map(function(n){ return mk(n, 'tag'); });
+
+const BOOL_ATTRS = ['hidden','disabled','checked','required','readonly','selected','multiple','autofocus','autoplay','controls','loop','muted','defer','async','open'];
+const GLOBAL_ATTRS = ['class','id','style','title','hidden','tabindex','lang','dir','draggable','contenteditable','data-','aria-label','role','onclick','oninput','onchange','onsubmit','onload'];
+const TAG_ATTRS = {
+  a:['href','target','rel','download'],
+  img:['src','alt','width','height','loading'],
+  input:['type','name','value','placeholder','required','disabled','checked','min','max','step','readonly','autofocus'],
+  link:['rel','href'],
+  script:['src','defer','async','type'],
+  meta:['charset','name','content'],
+  form:['action','method'],
+  button:['type','disabled'],
+  label:['for'],
+  textarea:['rows','cols','placeholder','name','required'],
+  select:['name','multiple','required'],
+  option:['value','selected'],
+  video:['src','controls','autoplay','loop','muted'],
+  audio:['src','controls','autoplay','loop','muted'],
+  iframe:['src'],
+  svg:['viewBox','xmlns','fill','stroke','width','height'],
+  path:['d','fill','stroke','stroke-width'],
+  circle:['cx','cy','r','fill','stroke'],
+  rect:['x','y','width','height','rx','fill','stroke'],
+  td:['colspan','rowspan'], th:['colspan','rowspan'],
+  details:['open']
+};
+function attrItem(n){
+  if(BOOL_ATTRS.indexOf(n) > -1 || n === 'data-') return mk(n, 'attr', n, 0);
+  return mk(n, 'attr', n + '=""', 1);
+}
+
+const CSS_PROPS = ('accent-color align-content align-items align-self animation appearance aspect-ratio backdrop-filter background background-color ' +
+  'background-image background-position background-repeat background-size border border-bottom border-color border-left border-radius border-right ' +
+  'border-style border-top border-width bottom box-shadow box-sizing clip-path color content cursor display filter flex flex-basis flex-direction ' +
+  'flex-grow flex-shrink flex-wrap float font font-family font-size font-style font-weight gap grid grid-column grid-row grid-template-columns ' +
+  'grid-template-rows height inset justify-content justify-items justify-self left letter-spacing line-height list-style margin margin-bottom ' +
+  'margin-left margin-right margin-top max-height max-width min-height min-width mix-blend-mode object-fit opacity order outline overflow overflow-x ' +
+  'overflow-y padding padding-bottom padding-left padding-right padding-top place-items pointer-events position resize right scroll-behavior ' +
+  'text-align text-decoration text-overflow text-shadow text-transform top transform transition user-select vertical-align visibility white-space ' +
+  'width will-change word-break z-index').split(' ').map(function(p){ return mk(p, 'property', p + ': ;', 1); });
+
+const COLORS = 'white black transparent currentColor red green blue gray orange yellow purple'.split(' ');
+const CSS_VALUES = {
+  'display':'none block inline inline-block flex inline-flex grid contents'.split(' '),
+  'position':'static relative absolute fixed sticky'.split(' '),
+  'flex-direction':'row column row-reverse column-reverse'.split(' '),
+  'flex-wrap':'nowrap wrap wrap-reverse'.split(' '),
+  'justify-content':'flex-start center flex-end space-between space-around space-evenly'.split(' '),
+  'align-items':'flex-start center flex-end stretch baseline'.split(' '),
+  'align-content':'flex-start center flex-end stretch space-between space-around'.split(' '),
+  'text-align':'left center right justify'.split(' '),
+  'overflow':'visible hidden scroll auto'.split(' '),
+  'overflow-x':'visible hidden scroll auto'.split(' '),
+  'overflow-y':'visible hidden scroll auto'.split(' '),
+  'cursor':'pointer default text move not-allowed grab'.split(' '),
+  'font-weight':'normal bold 400 500 600 700'.split(' '),
+  'font-style':'normal italic'.split(' '),
+  'text-decoration':'none underline line-through'.split(' '),
+  'text-transform':'none uppercase lowercase capitalize'.split(' '),
+  'box-sizing':'border-box content-box'.split(' '),
+  'visibility':'visible hidden'.split(' '),
+  'white-space':'normal nowrap pre pre-wrap'.split(' '),
+  'object-fit':'fill contain cover none'.split(' '),
+  'background-repeat':'repeat no-repeat repeat-x repeat-y'.split(' '),
+  'background-size':'cover contain auto'.split(' '),
+  'pointer-events':'auto none'.split(' '),
+  'user-select':'auto none text all'.split(' '),
+  'list-style':'none disc decimal'.split(' '),
+  'color':COLORS, 'background':COLORS, 'background-color':COLORS, 'border-color':COLORS
+};
+const CSS_COMMON = 'auto none inherit initial 0 100% 1fr'.split(' ');
+
+const JS_SNIPS = [
+  ['console.log()','fn'],['console.error()','fn'],['console.warn()','fn'],['console.info()','fn'],['console.table()','fn'],
+  ['document.getElementById()','fn'],['document.querySelector()','fn'],['document.querySelectorAll()','fn'],
+  ['document.createElement()','fn'],['document.addEventListener()','fn'],['document.body','obj'],['document.title','obj'],
+  ['window.addEventListener()','fn'],['window.location','obj'],['window.innerWidth','obj'],['window.innerHeight','obj'],
+  ['addEventListener()','fn'],['setTimeout()','fn'],['setInterval()','fn'],['clearTimeout()','fn'],['clearInterval()','fn'],
+  ['fetch()','fn'],['requestAnimationFrame()','fn'],
+  ['localStorage.getItem()','fn'],['localStorage.setItem()','fn'],['localStorage.removeItem()','fn'],
+  ['JSON.stringify()','fn'],['JSON.parse()','fn'],
+  ['Math.random()','fn'],['Math.floor()','fn'],['Math.round()','fn'],['Math.max()','fn'],['Math.min()','fn'],['Math.abs()','fn'],
+  ['Array.isArray()','fn'],['Object.keys()','fn'],['Object.values()','fn'],['Object.entries()','fn'],
+  ['parseInt()','fn'],['parseFloat()','fn'],['String()','fn'],['Number()','fn'],['Date.now()','fn'],['new Date()','fn'],['new Promise()','fn']
+].map(function(a){ return mk(a[0], a[1], a[0], /\(\)$/.test(a[0]) ? 1 : 0); });
+
+const JS_KEYWORDS = ('const let var function return if else for while switch case break continue try catch finally throw new class extends ' +
+  'import export async await true false null undefined typeof this default of in').split(' ').map(function(k){ return mk(k, 'keyword'); });
+
+const JS_METHODS = [
+  ['push','f'],['pop','f'],['shift','f'],['unshift','f'],['map','f'],['filter','f'],['forEach','f'],['find','f'],['findIndex','f'],
+  ['reduce','f'],['includes','f'],['indexOf','f'],['join','f'],['slice','f'],['splice','f'],['sort','f'],['reverse','f'],
+  ['split','f'],['trim','f'],['replace','f'],['toUpperCase','f'],['toLowerCase','f'],['startsWith','f'],['endsWith','f'],['toFixed','f'],['toString','f'],
+  ['length','p'],['textContent','p'],['innerHTML','p'],['classList','p'],['style','p'],['value','p'],['children','p'],['parentElement','p'],['target','p'],
+  ['add','f'],['remove','f'],['toggle','f'],['contains','f'],
+  ['addEventListener','f'],['removeEventListener','f'],['appendChild','f'],['setAttribute','f'],['getAttribute','f'],
+  ['querySelector','f'],['querySelectorAll','f'],['preventDefault','f'],['focus','f'],['click','f']
+].map(function(a){ return mk(a[0], a[1] === 'f' ? 'method' : 'prop', a[1] === 'f' ? a[0] + '()' : a[0], a[1] === 'f' ? 1 : 0); });
+
+function filt(list, prefix, noExact){
+  const p = prefix.toLowerCase();
+  return list.filter(function(it){
+    const l = it.l.toLowerCase();
+    return l.indexOf(p) === 0 && !(noExact && l === p);
+  });
+}
+function wordsFrom(re, prefix){
+  const seen = {}, out = [], p = prefix.toLowerCase();
+  state.files.forEach(function(f){
+    const m = f.content.match(re) || [];
+    for(let k = 0; k < m.length && out.length < 200; k++){
+      const w = m[k], lw = w.toLowerCase();
+      if(w.length < 3 || w === prefix || seen[w]) continue;
+      if(lw.indexOf(p) !== 0) continue;
+      seen[w] = 1; out.push(mk(w, 'word'));
+    }
+  });
+  return out;
+}
+function inRegion(b, tag){
+  const si = b.lastIndexOf('<' + tag), se = b.lastIndexOf('</' + tag);
+  return si > -1 && si > se && b.indexOf('>', si) > -1;
+}
+
+function suggest(){
+  if(editor.selectionStart !== editor.selectionEnd) return null;
+  const v = editor.value, pos = editor.selectionStart;
+  const b = v.slice(0, pos);
+  let mode = extOf(cur().name);
+  if(mode === 'htm') mode = 'html';
+
+  if(mode === 'html' || mode === 'svg' || mode === 'xml'){
+    if(inRegion(b, 'style')) mode = 'css';
+    else if(inRegion(b, 'script')) mode = 'js';
+    else {
+      const lt = b.lastIndexOf('<'), gt = b.lastIndexOf('>');
+      if(lt < 0 || lt < gt) return null;
+      const seg = b.slice(lt);
+      let m = seg.match(/^<\/?([\w:-]*)$/);
+      if(m) return { items: filt(HTML_TAGS, m[1], true), plen: m[1].length };
+      if((seg.match(/"/g) || []).length % 2 === 1 || (seg.match(/'/g) || []).length % 2 === 1) return null;
+      m = seg.match(/\s([\w:@-]*)$/);
+      if(!m) return null;
+      const tn = (seg.match(/^<([\w-]+)/) || [0, ''])[1].toLowerCase();
+      const names = (TAG_ATTRS[tn] || []).concat(GLOBAL_ATTRS);
+      const seen = {}, list = [];
+      names.forEach(function(n){ if(!seen[n]){ seen[n] = 1; list.push(attrItem(n)); } });
+      return { items: filt(list, m[1], false), plen: m[1].length };
+    }
+  }
+
+  if(mode === 'css'){
+    const open = b.lastIndexOf('{'), close = b.lastIndexOf('}');
+    if(open <= close) return null;
+    const seg = b.slice(Math.max(b.lastIndexOf(';'), open) + 1);
+    const ci = seg.indexOf(':');
+    if(ci < 0){
+      const p = (seg.match(/([\w-]*)$/) || ['', ''])[1];
+      if(!p) return null;
+      return { items: filt(CSS_PROPS, p, false), plen: p.length };
+    }
+    const prop = seg.slice(0, ci).trim().toLowerCase();
+    const p = (seg.slice(ci + 1).match(/([\w#-]*)$/) || ['', ''])[1];
+    if(!p) return null;
+    const vals = (CSS_VALUES[prop] || []).concat(CSS_COMMON).map(function(x){ return mk(x, 'value'); });
+    return { items: filt(vals, p, true), plen: p.length };
+  }
+
+  if(mode === 'js'){
+    const line = b.slice(b.lastIndexOf('\n') + 1);
+    if(/\/\//.test(line)) return null;
+    if((line.match(/"/g) || []).length % 2 === 1 || (line.match(/'/g) || []).length % 2 === 1 || (line.match(/`/g) || []).length % 2 === 1) return null;
+    const p = (b.match(/[\w$.]*$/) || [''])[0];
+    if(!p || /^\d/.test(p)) return null;
+    if(p.indexOf('.') < 0){
+      if(p.length < 2) return null;
+      const items = filt(JS_SNIPS, p, true).concat(filt(JS_KEYWORDS, p, true), wordsFrom(/[A-Za-z_$][\w$]*/g, p));
+      return { items: items, plen: p.length };
+    }
+    const full = filt(JS_SNIPS, p, true);
+    if(full.length) return { items: full, plen: p.length };
+    const part = p.slice(p.lastIndexOf('.') + 1);
+    return { items: filt(JS_METHODS, part, true), plen: part.length };
+  }
+  return null;
+}
+
+function showAc(){
+  const r = suggest();
+  if(!r || !r.items.length){ hideAc(); return; }
+  acItems = r.items.slice(0, 40);
+  acPlen = r.plen;
+  acIdx = 0; acNav = false; acOpen = true;
+  renderAc();
+  placeAc();
+}
+function hideAc(){
+  if(!acOpen && acEl.hidden) return;
+  acOpen = false; acEl.hidden = true;
+}
+function renderAc(){
+  acEl.innerHTML = '';
+  acItems.forEach(function(it, k){
+    const d = document.createElement('div');
+    d.className = 'ac-i' + (k === acIdx ? ' sel' : '');
+    d.dataset.k = k;
+    const l = document.createElement('span'); l.className = 'ac-l';
+    const b = document.createElement('b'); b.textContent = it.l.slice(0, acPlen);
+    l.appendChild(b); l.appendChild(document.createTextNode(it.l.slice(acPlen)));
+    const t = document.createElement('span'); t.className = 'ac-t'; t.textContent = it.t;
+    d.appendChild(l); d.appendChild(t);
+    acEl.appendChild(d);
+  });
+}
+function placeAc(){
+  const r = editor.getBoundingClientRect();
+  const pos = editor.selectionStart;
+  const before = editor.value.slice(0, pos);
+  const line = before.split('\n').length - 1;
+  const col = pos - (before.lastIndexOf('\n') + 1) - acPlen;
+  let x = r.left + 12 + col * charW - editor.scrollLeft;
+  const y = r.top + 12 + line * lineH - editor.scrollTop;
+  if(y < r.top - 2 || y > r.bottom - 6){ hideAc(); return; }
+  acEl.hidden = false;
+  acEl.scrollTop = 0;
+  const w = acEl.offsetWidth, h = acEl.offsetHeight;
+  const vv = window.visualViewport;
+  const vw = vv ? vv.width : window.innerWidth;
+  const vl = vv ? vv.offsetLeft : 0;
+  const vt = vv ? vv.offsetTop : 0;
+  const vb = vv ? vv.offsetTop + vv.height : window.innerHeight;
+  x = Math.max(vl + 4, Math.min(x, vl + vw - w - 4));
+  let top = y + lineH + 2;
+  if(top + h > vb - 4) top = y - h - 2;
+  if(top < vt + 2) top = vt + 2;
+  acEl.style.left = x + 'px';
+  acEl.style.top = top + 'px';
+}
+function acMove(d){
+  acNav = true;
+  acIdx = (acIdx + d + acItems.length) % acItems.length;
+  renderAc();
+  const sel = acEl.children[acIdx];
+  if(sel) sel.scrollIntoView({ block:'nearest' });
+}
+function acAccept(){
+  const it = acItems[acIdx];
+  if(!it){ hideAc(); return; }
+  const pos = editor.selectionStart;
+  const start = pos - acPlen;
+  editor.setRangeText(it.i, start, pos, 'end');
+  const np = start + it.i.length - (it.b || 0);
+  editor.setSelectionRange(np, np);
+  hideAc();
+  fireInput();
+  editor.focus();
+}
+acEl.addEventListener('mousedown', function(e){ e.preventDefault(); });
+acEl.addEventListener('click', function(e){
+  const d = e.target.closest('.ac-i');
+  if(!d) return;
+  acIdx = +d.dataset.k;
+  acAccept();
+});
+
+/* ---------- Search + Replace ---------- */
+const findbar = $('findbar'), fInput = $('fInput'), reprow = $('reprow'), rInput = $('rInput');
+let fq = '', fCase = false, fAll = false, fMatches = [], fIdx = -1;
+
+function computeMatches(){
+  fMatches = [];
+  if(!fq) return;
+  const q = fCase ? fq : fq.toLowerCase();
+  const files = fAll ? state.files : [cur()];
+  files.forEach(function(f){
+    const t = fCase ? f.content : f.content.toLowerCase();
+    let i = t.indexOf(q);
+    while(i !== -1){
+      fMatches.push({ id:f.id, i:i });
+      i = t.indexOf(q, i + q.length);
+    }
+  });
+}
+function updateCount(){
+  $('fCount').textContent = fMatches.length ? (fIdx >= 0 ? fIdx + 1 : '-') + '/' + fMatches.length : '0/0';
+  fInput.classList.toggle('none', !!fq && !fMatches.length);
+}
+function reveal(start, len, focus){
+  const before = editor.value.slice(0, start);
+  const line = before.split('\n').length - 1;
+  const col = start - (before.lastIndexOf('\n') + 1);
+  if(focus) editor.focus();
+  editor.setSelectionRange(start, start + len);
+  editor.scrollTop = Math.max(0, line * lineH - editor.clientHeight / 2);
+  const x = col * charW;
+  if(x < editor.scrollLeft || x > editor.scrollLeft + editor.clientWidth - 80) editor.scrollLeft = Math.max(0, x - 80);
+  syncScroll();
+  updatePos();
+}
+function gotoMatch(idx, focus){
+  if(!fMatches.length){ updateCount(); return; }
+  const n = fMatches.length;
+  fIdx = ((idx % n) + n) % n;
+  const m = fMatches[fIdx];
+  if(m.id !== state.active) openFile(m.id);
+  reveal(m.i, fq.length, focus);
+  updateCount();
+}
+function startIndex(){
+  const pos = editor.selectionStart;
+  for(let k = 0; k < fMatches.length; k++){
+    if(fMatches[k].id === state.active && fMatches[k].i >= pos) return k;
+  }
+  for(let k = 0; k < fMatches.length; k++){
+    if(fMatches[k].id === state.active) return k;
+  }
+  return 0;
+}
+function replaceOne(){
+  if(!fq) return;
+  if(fIdx < 0){ if(fMatches.length) gotoMatch(startIndex(), false); return; }
+  const m = fMatches[fIdx];
+  if(!m || m.id !== state.active) return;
+  const rep = rInput.value;
+  editor.setRangeText(rep, m.i, m.i + fq.length, 'end');
+  fireInput();
+  computeMatches();
+  const pos = m.i + rep.length;
+  let k = fMatches.findIndex(function(x){ return x.id === state.active && x.i >= pos; });
+  if(k < 0) k = fMatches.findIndex(function(x){ return x.id === state.active; });
+  if(k >= 0) gotoMatch(k, false); else { fIdx = -1; updateCount(); }
+}
+function replaceAll(){
+  if(!fq) return;
+  const rep = rInput.value;
+  const re = new RegExp(fq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), fCase ? 'g' : 'gi');
+  const files = fAll ? state.files : [cur()];
+  let total = 0;
+  files.forEach(function(f){
+    let c = 0;
+    const after = f.content.replace(re, function(){ c++; return rep; });
+    if(!c) return;
+    total += c;
+    f.content = after;
+    if(f.id === state.active) editor.value = after; else delete histories[f.id];
+  });
+  if(total){
+    histRecord();
+    renderNow(); updatePos(); save(); autoSoon();
+  }
+  computeMatches(); fIdx = -1; updateCount();
+  $('fCount').textContent = total + ' done';
+}
+function openFind(){
+  findbar.hidden = false;
+  const sel = editor.value.slice(editor.selectionStart, editor.selectionEnd);
+  if(sel && sel.indexOf('\n') < 0){ fInput.value = sel; fq = sel; }
+  computeMatches(); fIdx = -1; updateCount();
+  fInput.focus(); fInput.select();
+}
+function closeFind(){
+  findbar.hidden = true;
+  editor.focus();
+}
+fInput.addEventListener('input', function(){
+  fq = fInput.value;
+  computeMatches();
+  fIdx = -1;
+  if(fMatches.length) gotoMatch(startIndex(), false); else updateCount();
+});
+fInput.addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); gotoMatch(fIdx < 0 ? startIndex() : fIdx + (e.shiftKey ? -1 : 1), true); }
+  if(e.key === 'Escape'){ e.preventDefault(); closeFind(); }
+});
+rInput.addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); replaceOne(); }
+  if(e.key === 'Escape'){ e.preventDefault(); closeFind(); }
+});
+$('fNext').onclick = function(){ gotoMatch(fIdx < 0 ? startIndex() : fIdx + 1, true); };
+$('fPrev').onclick = function(){ gotoMatch(fIdx < 0 ? startIndex() : fIdx - 1, true); };
+$('fClose').onclick = closeFind;
+$('fCase').onclick = function(){
+  fCase = !fCase; this.classList.toggle('on', fCase);
+  computeMatches(); fIdx = -1;
+  if(fMatches.length) gotoMatch(startIndex(), false); else updateCount();
+};
+$('fAll').onclick = function(){
+  fAll = !fAll; this.classList.toggle('on', fAll);
+  computeMatches(); fIdx = -1;
+  if(fMatches.length) gotoMatch(startIndex(), false); else updateCount();
+};
+$('fRepT').onclick = function(){
+  reprow.hidden = !reprow.hidden;
+  this.classList.toggle('on', !reprow.hidden);
+  if(!reprow.hidden) rInput.focus();
+};
+$('rOne').onclick = replaceOne;
+$('rAll').onclick = replaceAll;
+$('btnSearch').onclick = function(){ if(isMobile()) setView('editor'); openFind(); };
+document.addEventListener('keydown', function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f'){
+    e.preventDefault();
+    if(isMobile()) setView('editor');
+    openFind();
+  }
+});
+
+/* ---------- Modal ---------- */
+const overlay = $('overlay'), mInput = $('mInput');
+let modalOk = null, modalOpt = false;
+function syncOpt(){ $('mOptWrap').hidden = !(modalOpt && isHtml(mInput.value.trim())); }
+function modal(o){
+  hideAc();
+  $('mTitle').textContent = o.title;
+  $('mText').textContent = o.text || '';
+  $('mText').hidden = !o.text;
+  mInput.hidden = !o.input;
+  mInput.inputMode = o.inputMode || 'text';
+  mInput.value = o.value || '';
+  modalOpt = !!o.opt;
+  $('mOptText').textContent = o.opt || '';
+  $('mOpt').checked = !!o.optChecked;
+  syncOpt();
+  const ml = $('mList');
+  ml.innerHTML = ''; ml.hidden = !o.list;
+  if(o.list) o.list.forEach(function(it){
+    const b = document.createElement('button');
+    b.className = 'mli'; b.textContent = it.label;
+    b.onclick = function(){
+      const r = it.fn();
+      if(r) $('mErr').textContent = r; else overlay.hidden = true;
+    };
+    ml.appendChild(b);
+  });
+  $('mOk').hidden = !!o.list;
+  $('mCancel').textContent = o.list ? 'Close' : 'Cancel';
+  $('mErr').textContent = '';
+  $('mOk').textContent = o.okText || 'OK';
+  overlay.hidden = false;
+  if(o.input){ mInput.focus(); mInput.select(); }
+  modalOk = function(){
+    const r = o.onOk ? o.onOk(o.input ? mInput.value.trim() : null, $('mOpt').checked && !$('mOptWrap').hidden) : '';
+    if(r) $('mErr').textContent = r; else overlay.hidden = true;
+  };
+}
+mInput.addEventListener('input', syncOpt);
+$('mOk').onclick = function(){ if(modalOk) modalOk(); };
+$('mCancel').onclick = function(){ overlay.hidden = true; };
+overlay.addEventListener('click', function(e){ if(e.target === overlay) overlay.hidden = true; });
+mInput.addEventListener('keydown', function(e){ if(e.key === 'Enter' && modalOk) modalOk(); });
+
+function validName(name, exceptId){
+  if(!/^[\w\-. ]+\.[a-z0-9]+$/i.test(name)) return 'Use a valid name, e.g. app.js';
+  if(state.files.some(function(f){ return f.name.toLowerCase() === name.toLowerCase() && f.id !== exceptId; })) return 'A file with this name already exists';
+  return '';
+}
+function htmlTemplate(base, linked){
+  const lines = [
+    '<!DOCTYPE html>',
+    '<html lang="en">',
+    '<head>',
+    '  <meta charset="UTF-8">',
+    '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+    '  <title>' + base + '</title>'
+  ];
+  if(linked) lines.push('  <link rel="stylesheet" href="' + base + '.css">');
+  lines.push('</head>', '<body>', '  ');
+  if(linked) lines.push('  <script src="' + base + '.js"><\/script>');
+  lines.push('</body>', '</html>');
+  return lines.join('\n');
+}
+$('btnAdd').onclick = function(){
+  modal({
+    title:'New file', input:true, value:'page.html', okText:'Create',
+    opt:'Also create CSS and JS files, and link them', optChecked:true,
+    onOk:function(name, link){
+      const err = validName(name); if(err) return err;
+      const base = name.replace(/\.[^.]+$/, '');
+      if(isHtml(name)){
+        if(link){
+          const cssN = base + '.css', jsN = base + '.js';
+          const clash = [cssN, jsN].find(function(n){
+            return state.files.some(function(f){ return f.name.toLowerCase() === n.toLowerCase(); });
+          });
+          if(clash) return clash + ' already exists. Untick the option or rename.';
+          const h = { id:uid(), name:name, content:htmlTemplate(base, true) };
+          const c = { id:uid(), name:cssN, content:'body {\n  font-family: system-ui, sans-serif;\n}\n' };
+          const j = { id:uid(), name:jsN, content:'console.log("' + jsN + ' loaded");\n' };
+          state.files.push(h, c, j);
+          openFile(h.id);
+        } else {
+          const h = { id:uid(), name:name, content:htmlTemplate(base, false) };
+          state.files.push(h);
+          openFile(h.id);
+        }
+        const p = editor.value.indexOf('<body>\n') + 9;
+        editor.focus(); editor.setSelectionRange(p, p); updatePos();
+      } else {
+        const f = { id:uid(), name:name, content:'' };
+        state.files.push(f); openFile(f.id); editor.focus();
+      }
+    }
+  });
+};
+function doRename(){
+  const f = cur();
+  modal({ title:'Rename file', input:true, value:f.name, okText:'Rename', onOk:function(name){
+    const err = validName(name, f.id); if(err) return err;
+    f.name = name; renderTabs(); renderNow(); save();
+  }});
+}
+function askDelete(f){
+  if(state.files.length === 1){
+    modal({ title:'Cannot delete', text:'At least one file is required.', input:false, okText:'OK', onOk:function(){} });
+    return;
+  }
+  modal({ title:'Delete file', text:'Delete "' + f.name + '"?', input:false, okText:'Delete', onOk:function(){
+    const i = state.files.findIndex(function(x){ return x.id === f.id; });
+    state.files.splice(i, 1);
+    delete histories[f.id];
+    if(state.active === f.id) state.active = state.files[Math.max(0, i - 1)].id;
+    openFile(state.active);
+  }});
+}
+
+/* ---------- Add a library (CDN) ---------- */
+const LIBS = [
+  { n:'Tailwind CSS', js:['https://cdn.tailwindcss.com'] },
+  { n:'Bootstrap 5', css:['https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css'], js:['https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js'] },
+  { n:'Font Awesome 6', css:['https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css'] },
+  { n:'Animate.css', css:['https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css'] },
+  { n:'Chart.js', js:['https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js'] },
+  { n:'jQuery', js:['https://code.jquery.com/jquery-3.7.1.min.js'] },
+  { n:'Axios', js:['https://cdn.jsdelivr.net/npm/axios@1.7.2/dist/axios.min.js'] },
+  { n:'Alpine.js', js:['https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js'], defer:true }
+];
+function addLib(l){
+  if(!isHtml(cur().name)) return 'Open an HTML file first';
+  let v = editor.value, added = 0;
+  (l.css || []).forEach(function(u){
+    if(v.indexOf(u) > -1) return;
+    const tag = '  <link rel="stylesheet" href="' + u + '">\n';
+    const i = v.search(/<\/head>/i);
+    v = i >= 0 ? v.slice(0, i) + tag + v.slice(i) : tag + v;
+    added++;
+  });
+  (l.js || []).forEach(function(u){
+    if(v.indexOf(u) > -1) return;
+    const tag = '  <script' + (l.defer ? ' defer' : '') + ' src="' + u + '"><\/script>\n';
+    const i = v.search(/<\/body>/i);
+    v = i >= 0 ? v.slice(0, i) + tag + v.slice(i) : v + '\n' + tag;
+    added++;
+  });
+  if(!added) return l.n + ' is already added';
+  const pos = Math.min(editor.selectionStart, v.length);
+  editor.value = v;
+  editor.setSelectionRange(pos, pos);
+  fireInput();
+  return '';
+}
+function openLibs(){
+  modal({ title:'Add library', input:false, list:LIBS.map(function(l){ return { label:l.n, fn:function(){ return addLib(l); } }; }) });
+}
+
+/* ---------- ZIP export / import ---------- */
+const CRC_T = (function(){
+  const t = new Uint32Array(256);
+  for(let n = 0; n < 256; n++){
+    let c = n;
+    for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(u8){
+  let c = 0xFFFFFFFF;
+  for(let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files){
+  const enc = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  files.forEach(function(f){
+    const nameB = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+    lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), nameB, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+    ch.setUint16(28, nameB.length, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), nameB);
+    offset += 30 + nameB.length + size;
+  });
+  const cdSize = central.reduce(function(a, b){ return a + b.length; }, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob(chunks.concat(central, [new Uint8Array(end.buffer)]), { type:'application/zip' });
+}
+async function readZip(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let e = -1;
+  for(let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ e = i; break; }
+  }
+  if(e < 0) throw new Error('This is not a ZIP file');
+  const total = dv.getUint16(e + 10, true);
+  let p = dv.getUint32(e + 16, true);
+  const dec = new TextDecoder(), out = [];
+  for(let n = 0; n < total; n++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    const lo = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + xl + cl;
+    if(name.charAt(name.length - 1) === '/') continue;
+    const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    let data = u8.subarray(ds, ds + csize);
+    if(method === 8){
+      if(typeof DecompressionStream === 'undefined') throw new Error('This browser cannot open compressed ZIP files');
+      data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    } else if(method !== 0) continue;
+    out.push({ name:name, data:data });
+  }
+  return out;
+}
+function doExport(){
+  const enc = new TextEncoder();
+  const blob = makeZip(state.files.map(function(f){ return { name:f.name, data:enc.encode(f.content) }; }));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'coderunner-project.zip';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function importEntries(entries, err){
+  const TEXT = /\.(html?|css|m?js|json|svg|txt|md|xml|csv|ts)$/i;
+  let names = entries.map(function(e){ return e.name.replace(/\\/g, '/').replace(/^\.?\//, ''); });
+  const first = names.map(function(n){ return n.split('/')[0]; });
+  if(names.length && names.every(function(n){ return n.indexOf('/') > 0; }) && first.every(function(x){ return x === first[0]; })){
+    names = names.map(function(n){ return n.slice(first[0].length + 1); });
+  }
+  let added = 0, updated = 0, skipped = 0, firstHtml = null, firstAny = null;
+  const dec = new TextDecoder();
+  entries.forEach(function(e, i){
+    const name = names[i];
+    if(!name || name.indexOf('..') > -1 || /(^|\/)(__MACOSX|\.)/.test(name) || !TEXT.test(name)){ skipped++; return; }
+    const text = dec.decode(e.data);
+    let f = state.files.find(function(x){ return x.name.toLowerCase() === name.toLowerCase(); });
+    if(f){ f.content = text; delete histories[f.id]; updated++; }
+    else { f = { id:uid(), name:name, content:text }; state.files.push(f); added++; }
+    if(!firstAny) firstAny = f;
+    if(!firstHtml && isHtml(name)) firstHtml = f;
+  });
+  save();
+  const open = firstHtml || firstAny;
+  if(open) openFile(open.id); else renderTabs();
+  modal({
+    title:'Import finished',
+    text: added + ' added, ' + updated + ' updated' + (skipped ? ', ' + skipped + ' skipped (not text files)' : '') + (err ? '. ' + err : ''),
+    input:false, okText:'OK', onOk:function(){}
+  });
+}
+$('fileIn').addEventListener('change', async function(){
+  const list = [].slice.call(this.files);
+  this.value = '';
+  if(!list.length) return;
+  const entries = [];
+  let err = '';
+  for(let k = 0; k < list.length; k++){
+    const f = list[k];
+    try{
+      const buf = await f.arrayBuffer();
+      if(/\.zip$/i.test(f.name)) (await readZip(buf)).forEach(function(x){ entries.push(x); });
+      else entries.push({ name:f.name, data:new Uint8Array(buf) });
+    }catch(ex){ err = String(ex.message || ex); }
+  }
+  importEntries(entries, err);
+});
+
+/* ---------- Build & run ---------- */
+function bridgeFn(){
+  var send = function(type, args, meta){
+    try{
+      parent.postMessage({ __runner:true, type:type, meta:meta || null, args:args.map(function(a){
+        try{
+          if(a instanceof Error) return a.stack || String(a);
+          if(typeof a === 'object' && a !== null) return JSON.stringify(a, null, 2);
+          return String(a);
+        }catch(e){ return String(a); }
+      })}, '*');
+    }catch(e){}
+  };
+  ['log','info','warn','error'].forEach(function(k){
+    var o = console[k];
+    console[k] = function(){ var a = [].slice.call(arguments); send(k, a); o.apply(console, a); };
+  });
+  window.addEventListener('error', function(e){ send('error', [e.message], { line:e.lineno || 0 }); });
+  window.addEventListener('unhandledrejection', function(e){ send('error', ['Unhandled promise: ' + ((e.reason && e.reason.message) || e.reason)]); });
+  window.addEventListener('message', function(e){
+    var d = e.data;
+    if(!d || typeof d.__eval !== 'string') return;
+    try{ var r = (0, eval)(d.__eval); send('result', [r]); }
+    catch(err){ send('error', [String(err)]); }
+  });
+}
+function normPath(p){ return String(p).split(/[?#]/)[0].replace(/^\.?\//, '').toLowerCase(); }
+function findFile(path){
+  const p = normPath(path);
+  return state.files.find(function(f){ return f.name.toLowerCase() === p; });
+}
+function refsOf(html){
+  const out = [], re = /(?:href|src)=["']([^"']+)["']/gi;
+  let m;
+  while((m = re.exec(html))) out.push(normPath(m[1]));
+  return out;
+}
+/* which HTML file should the preview show? the one you have open, any name */
+function pickMain(){
+  const act = cur();
+  if(act && isHtml(act.name)) return act;
+  const htmls = state.files.filter(function(f){ return isHtml(f.name); });
+  if(!htmls.length) return null;
+  if(act){
+    const users = htmls.filter(function(h){ return refsOf(h.content).indexOf(act.name.toLowerCase()) > -1; });
+    if(users.length){
+      return users.find(function(h){ return h.id === previewId; }) || users[0];
+    }
+  }
+  return htmls.find(function(h){ return h.id === previewId; }) ||
+         htmls.find(function(h){ return h.name.toLowerCase() === 'index.html'; }) ||
+         htmls[0];
+}
+function isExternal(u){ return /^(https?:|data:|blob:|\/\/|mailto:|tel:|#)/i.test(u); }
+function build(main, withBridge, warns){
+  let html = main.content;
+  warns = warns || [];
+
+  html = html.replace(/<link\b[^>]*>/gi, function(tag){
+    if(!/rel=["']?stylesheet/i.test(tag)) return tag;
+    const h = tag.match(/href=["']([^"']+)["']/i);
+    if(!h || isExternal(h[1])) return tag;
+    const f = findFile(h[1]);
+    if(!f){ warns.push('CSS file not found: ' + h[1]); return tag; }
+    return extOf(f.name) === 'css' ? '<style>\n' + f.content + '\n</style>' : tag;
+  });
+  html = html.replace(/<script\b([^>]*?)\bsrc=["']([^"']+)["']([^>]*)>\s*<\/script>/gi, function(m, a, src, b){
+    if(isExternal(src)) return m;
+    const f = findFile(src);
+    if(!f){ warns.push('JS file not found: ' + src); return m; }
+    if(extOf(f.name) !== 'js') return m;
+    return '<script' + a + b + '>\n' + f.content.replace(/<\/script/gi, '<\\/script') + '\n<\/script>';
+  });
+  html = html.replace(/(<img\b[^>]*?\bsrc=["'])([^"']+)(["'])/gi, function(m, a, src, c){
+    if(isExternal(src)) return m;
+    const f = findFile(src);
+    if(!f || extOf(f.name) !== 'svg') return m;
+    return a + 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(f.content) + c;
+  });
+
+  let head = '<meta charset="UTF-8">';
+  if(withBridge) head += '<script>(' + bridgeFn.toString() + ')();<\/script>';
+  if(/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, function(m){ return m + head; });
+  else html = head + html;
+  return html;
+}
+
+/* map a line of the preview page back to the file and line you wrote */
+function computeSegs(main, out){
+  const segs = [];
+  const bi = out.indexOf(')();<' + '/script>');
+  const from = bi < 0 ? 0 : bi + 13;
+  function add(file, content, startFile){
+    if(!content.trim()) return;
+    const idx = out.indexOf(content, from);
+    if(idx < 0) return;
+    segs.push({ id:file.id, startOut:out.slice(0, idx).split('\n').length, count:content.split('\n').length, startFile:startFile });
+  }
+  let m;
+  const re = /<script\b[^>]*?\bsrc=["']([^"']+)["'][^>]*>/gi;
+  while((m = re.exec(main.content))){
+    if(isExternal(m[1])) continue;
+    const f = findFile(m[1]);
+    if(f && extOf(f.name) === 'js') add(f, f.content.replace(/<\/script/gi, '<\\/script'), 1);
+  }
+  const re2 = /<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+  while((m = re2.exec(main.content))){
+    const st = main.content.slice(0, m.index + m[0].indexOf('>') + 1).split('\n').length;
+    add(main, m[1], st);
+  }
+  return segs;
+}
+function mapLine(L){
+  for(let i = 0; i < lastSegs.length; i++){
+    const s = lastSegs[i];
+    if(L >= s.startOut && L < s.startOut + s.count){
+      const f = state.files.find(function(x){ return x.id === s.id; });
+      if(f) return { id:s.id, name:f.name, line:L - s.startOut + s.startFile };
+    }
+  }
+  return null;
+}
+function jumpTo(id, ln){
+  if(!state.files.some(function(f){ return f.id === id; })) return;
+  if(fsOn) exitFs();
+  setView('editor');
+  if(state.active !== id) openFile(id);
+  gotoLine(ln, false);
+}
+
+function setMsgCount(n){
+  msgCount = n;
+  $('badge').textContent = n; $('badgeM').textContent = n;
+  const b = $('fsBadge');
+  b.textContent = n; b.hidden = n === 0;
+  b.classList.toggle('err', hasErr);
+}
+function clearConsole(){
+  hasErr = false;
+  consoleEl.innerHTML = '<div class="empty">Console is empty</div>';
+  setMsgCount(0);
+}
+function logLine(type, args, meta){
+  if(msgCount === 0) consoleEl.innerHTML = '';
+  const d = document.createElement('div');
+  d.className = 'line ' + type;
+  let text = args.join(' ');
+  if(type === 'result') text = '=> ' + text;
+  if(type === 'error'){
+    hasErr = true;
+    if(meta && meta.line){
+      const loc = mapLine(meta.line);
+      if(loc){
+        text += '   [' + loc.name + ':' + loc.line + ']';
+        d.classList.add('jump');
+        d.dataset.id = loc.id; d.dataset.ln = loc.line;
+        errMarks[loc.id] = loc.line;
+        if(loc.id === state.active) updateGutter();
+      } else text += '   (line ' + meta.line + ')';
+    }
+  }
+  d.textContent = text;
+  consoleEl.appendChild(d);
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+  setMsgCount(msgCount + 1);
+}
+window.addEventListener('message', function(e){
+  if(e.source !== frame.contentWindow) return;
+  const d = e.data;
+  if(d && d.__runner) logLine(d.type, d.args, d.meta);
+});
+consoleEl.addEventListener('click', function(e){
+  const l = e.target.closest('.line.jump');
+  if(l) jumpTo(l.dataset.id, +l.dataset.ln);
+});
+
+/* console input: run JavaScript inside the preview */
+const rin = $('rin');
+function runRepl(){
+  const code = rin.value.trim();
+  if(!code) return;
+  if(!previewId){ logLine('warn', ['Run a page first']); return; }
+  rin.value = '';
+  logLine('cmd', ['> ' + code]);
+  try{ frame.contentWindow.postMessage({ __eval:code }, '*'); }
+  catch(err){ logLine('error', [String(err)]); }
+}
+rin.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); runRepl(); } });
+$('rgo').addEventListener('mousedown', function(e){ e.preventDefault(); });
+$('rgo').onclick = runRepl;
+
+function isMobile(){ return window.matchMedia('(max-width:820px)').matches; }
+let savedScroll = { t:0, l:0 };
+function saveScroll(){ savedScroll = { t:editor.scrollTop, l:editor.scrollLeft }; }
+function restoreScroll(){ editor.scrollTop = savedScroll.t; editor.scrollLeft = savedScroll.l; syncScroll(); }
+function setView(v){
+  hideAc();
+  if(document.body.dataset.view === 'editor' && v !== 'editor') saveScroll();
+  document.body.dataset.view = v;
+  document.querySelectorAll('#seg button').forEach(function(b){ b.classList.toggle('active', b.dataset.v === v); });
+  if(v === 'editor') restoreScroll();
+}
+function run(full){
+  clearConsole();
+  errMarks = {};
+  updateGutter();
+  const main = pickMain();
+  if(!main){
+    $('pvName').hidden = true;
+    logLine('error', ['No .html file found. Press + and create one, e.g. page.html']);
+    if(full) exitFs();
+    return;
+  }
+  previewId = main.id;
+  const warns = [];
+  const out = build(main, true, warns);
+  lastSegs = computeSegs(main, out);
+  frame.srcdoc = out + '<!-- ' + Date.now() + ' -->';
+  $('pvName').textContent = main.name;
+  $('pvName').hidden = false;
+  $('fsName').textContent = main.name;
+  warns.forEach(function(w){ logLine('warn', [w + ' (check the file name in ' + main.name + ')']); });
+  if(full) enterFs();
+}
+
+/* ---------- Full screen preview ---------- */
+const fsBar = $('fsbar');
+let fsOn = false, prevView = 'editor', actTimer = 0;
+const DEVICES = [
+  { w:0, i:'desk', t:'Full' },
+  { w:375, i:'phone', t:'375' },
+  { w:768, i:'tablet', t:'768' }
+];
+let devIdx = 0;
+function applyDevice(){
+  const d = DEVICES[devIdx];
+  frame.style.maxWidth = d.w ? d.w + 'px' : 'none';
+  frame.style.margin = d.w ? '0 auto' : '0';
+  frame.style.borderLeft = frame.style.borderRight = d.w ? '1px solid #2a3140' : '0';
+  $('fsDev').innerHTML = icon(d.i, 17) + (d.w ? '<span style="margin-left:5px">' + d.t + '</span>' : '');
+}
+function pulseBar(){
+  fsBar.classList.add('act');
+  clearTimeout(actTimer);
+  actTimer = setTimeout(function(){ fsBar.classList.remove('act'); }, 2600);
+}
+function enterFs(){
+  if(fsOn) return;
+  fsOn = true;
+  hideAc(); closeMenu();
+  saveScroll();
+  prevView = document.body.dataset.view;
+  editor.blur();
+  document.body.classList.add('fs');
+  fsBar.hidden = false;
+  pulseBar();
+  try{ history.pushState({ fs:1 }, ''); }catch(e){}
+}
+function exitFs(fromPop){
+  if(!fsOn) return;
+  fsOn = false;
+  document.body.classList.remove('fs', 'fscon');
+  fsBar.hidden = true;
+  if(!fromPop){ try{ if(history.state && history.state.fs) history.back(); }catch(e){} }
+  if(isMobile()) document.body.dataset.view = prevView;
+  setView(document.body.dataset.view);
+  restoreScroll();
+}
+window.addEventListener('popstate', function(){ if(fsOn) exitFs(true); });
+$('fsBack').onclick = function(){ exitFs(); };
+$('fsReload').onclick = function(){ run(false); pulseBar(); };
+$('fsDev').onclick = function(){ devIdx = (devIdx + 1) % DEVICES.length; applyDevice(); pulseBar(); };
+$('fsCon').onclick = function(){ document.body.classList.toggle('fscon'); pulseBar(); };
+$('btnConClose').onclick = function(){ document.body.classList.remove('fscon'); };
+$('btnExpand').onclick = function(){ run(true); };
+fsBar.addEventListener('pointerdown', pulseBar);
+
+/* ---------- Header actions & menu ---------- */
+$('btnRun').onclick = function(){ run(true); };
+$('btnClear').onclick = function(){ clearConsole(); errMarks = {}; updateGutter(); };
+$('btnAuto').onclick = function(){
+  autoRun = !autoRun;
+  this.classList.toggle('on', autoRun);
+  this.setAttribute('aria-pressed', autoRun);
+};
+function doOpen(){
+  const main = pickMain(); if(!main) return;
+  const url = URL.createObjectURL(new Blob([build(main, false)], { type:'text/html' }));
+  window.open(url, '_blank');
+}
+function doDownload(){
+  const main = pickMain(); if(!main) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([build(main, false)], { type:'text/html' }));
+  a.download = main.name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+const menu = $('menu');
+(function(){
+  const groups = [
+    [['rename','edit','Rename file'], ['goto','hash','Go to line'], ['dup','copy','Duplicate line'], ['del','trash','Delete line'], ['cmt','slash','Toggle comment']],
+    [['wrap','wrap','Wrap with tag'], ['fmt','format','Format code'], ['undo','undo','Undo'], ['redo','redo','Redo']],
+    'font',
+    [['lib','layers','Add library'], ['imp','upload','Import files / ZIP'], ['exp','archive','Export project (ZIP)']],
+    [['open','external','Open in new tab'], ['dl','download','Download page']]
+  ];
+  let h = '';
+  groups.forEach(function(g, gi){
+    if(gi) h += '<div class="msep"></div>';
+    if(g === 'font'){
+      h += '<div class="mrow"><span>Font size</span><span class="mctl"><button data-a="fsm">' + icon('minus', 16) + '</button><b id="fsz">13</b><button data-a="fsp">' + icon('plus', 16) + '</button></span></div>';
+      return;
+    }
+    g.forEach(function(it){
+      h += '<button class="mi" data-a="' + it[0] + '">' + icon(it[1], 17) + '<span>' + it[2] + '</span></button>';
+    });
+  });
+  menu.innerHTML = h;
+})();
+function closeMenu(){ menu.hidden = true; }
+$('btnMore').onclick = function(e){ e.stopPropagation(); menu.hidden = !menu.hidden; hideAc(); };
+document.addEventListener('pointerdown', function(e){
+  if(!menu.hidden && !menu.contains(e.target) && !$('btnMore').contains(e.target)) closeMenu();
+});
+menu.addEventListener('click', function(e){
+  const b = e.target.closest('button[data-a]');
+  if(!b) return;
+  const a = b.dataset.a;
+  if(a === 'fsm'){ setFont(fontPx - 1); return; }
+  if(a === 'fsp'){ setFont(fontPx + 1); return; }
+  closeMenu();
+  if(a === 'rename') doRename();
+  else if(a === 'goto') modal({ title:'Go to line', input:true, value:'', inputMode:'numeric', okText:'Go', onOk:function(v){
+    const n = parseInt(v, 10);
+    if(!n) return 'Enter a line number';
+    if(isMobile()) setView('editor');
+    gotoLine(n, true);
+  }});
+  else if(a === 'wrap'){ if(isMobile()) setView('editor'); doWrap(); }
+  else if(a === 'lib') openLibs();
+  else if(a === 'imp') $('fileIn').click();
+  else if(a === 'exp') doExport();
+  else if(a === 'open') doOpen();
+  else if(a === 'dl') doDownload();
+  else {
+    if(isMobile()) setView('editor');
+    editor.focus();
+    if(a === 'dup') duplicateLine();
+    else if(a === 'del') deleteLine();
+    else if(a === 'cmt') toggleComment();
+    else if(a === 'fmt') formatCode();
+    else if(a === 'undo') undo();
+    else if(a === 'redo') redo();
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Escape') return;
+  overlay.hidden = true;
+  closeMenu();
+  if(fsOn){
+    if(document.body.classList.contains('fscon')) document.body.classList.remove('fscon');
+    else exitFs();
+  }
+});
+document.querySelectorAll('#seg button').forEach(function(b){
+  b.onclick = function(){ setView(b.dataset.v); };
+});
+
+/* ---------- Init ---------- */
+state = load();
+if(!state.files.some(function(f){ return f.id === state.active; })) state.active = state.files[0].id;
+try{
+  const fz = parseInt(localStorage.getItem('coderunner.font'), 10);
+  if(fz) fontPx = Math.max(10, Math.min(22, fz));
+}catch(e){}
+document.documentElement.style.setProperty('--fs', fontPx + 'px');
+document.documentElement.style.setProperty('--lh', Math.round(fontPx * 1.54) + 'px');
+$('fsz').textContent = fontPx;
+measureChar();
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ measureChar(); renderNow(); });
+applyDevice();
+clearConsole();
+openFile(state.active);
+run(false);
+</script>
+</body>
+</html>
+</template>
+
+<template id="tpl_links">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Link Command</title>
+  <style>
+    :root {
+      --bg-pure: #000000;
+      --bg-surface: #08080a;
+      --bg-elevated: #101014;
+      --border-dim: #1c1c22;
+      --accent-cyan: #00f0ff;
+      --accent-cyan-dark: #0284c7;
+      --accent-red: #ff2a4b;
+      --accent-red-dark: #990f24;
+      --text-primary: #ffffff;
+      --text-secondary: #9ca3af;
+      --text-muted: #52525b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-pure);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    svg.icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 12px 14px;
+    }
+
+    .header-top {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(255, 42, 75, 0.14));
+      border: 1px solid var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      font-family: monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-dim);
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-elevated);
+    }
+
+    .btn-new-link {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-cyan-dark));
+      color: #000000;
+      border: none;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.28);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .btn-new-link svg.icon {
+      width: 14px;
+      height: 14px;
+      stroke-width: 2.6;
+    }
+
+    .btn-new-link:active {
+      transform: scale(0.97);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark));
+      color: #ffffff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 0 16px rgba(255, 42, 75, 0.35);
+      transition: transform 0.15s;
+    }
+
+    .btn-danger:active {
+      transform: scale(0.97);
+    }
+
+    /* Search & Stats Bar */
+    .controls-wrap {
+      max-width: 840px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+      width: 100%;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg.icon {
+      position: absolute;
+      left: 14px;
+      color: var(--accent-cyan);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      color: var(--text-primary);
+      padding: 11px 14px 11px 40px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.12);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      font-family: monospace;
+      letter-spacing: 0.4px;
+    }
+
+    /* Link List */
+    main {
+      max-width: 840px;
+      width: 100%;
+      margin: 14px auto 90px;
+      padding: 0 14px;
+      flex: 1;
+    }
+
+    .link-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+        .link-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      position: relative;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .link-card:hover {
+      border-color: rgba(0, 240, 255, 0.5);
+      background: #0c0c10;
+    }
+
+    /* Serial Number Badge */
+    .serial-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      height: 46px;
+      padding: 0 6px;
+      background: var(--bg-pure);
+      border: 1px solid var(--border-dim);
+      border-left: 3px solid var(--accent-red);
+      border-radius: 10px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+
+    .serial-label {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .serial-num {
+      font-size: 1.05rem;
+      font-weight: 900;
+      font-family: monospace;
+      color: var(--accent-cyan);
+      margin-top: 2px;
+    }
+
+    /* Button Stack: Website Name Badge on Top + Clean URL Button Below */
+    .button-column {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .top-name-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 6px;
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .top-name-tag svg.icon {
+      width: 13px;
+      height: 13px;
+      color: var(--accent-cyan);
+    }
+
+    .top-name-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Action Link Button */
+    .link-launch-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #131822, #090c12);
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text-primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: all 0.2s ease;
+    }
+
+    .link-launch-btn:hover {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(2, 132, 199, 0.18));
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.22);
+    }
+
+    .link-launch-btn:active {
+      transform: scale(0.99);
+    }
+
+    .link-btn-url {
+      font-size: 0.94rem;
+      font-weight: 700;
+      font-family: monospace;
+      color: var(--text-primary);
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .launch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      color: var(--accent-cyan);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .launch-pill svg.icon {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* Card Action Controls */
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--bg-pure);
+      border: 1px solid var(--border-dim);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover {
+      color: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      background: rgba(0, 240, 255, 0.06);
+    }
+
+    .icon-btn.delete:hover {
+      color: var(--accent-red);
+      border-color: var(--accent-red);
+      background: rgba(255, 42, 75, 0.08);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-dim);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .empty-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      max-width: 340px;
+      line-height: 1.45;
+    }
+
+    /* Full-Screen Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      padding: 20px 16px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      max-width: 500px;
+      width: 100%;
+      margin: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-top: 3px solid var(--accent-cyan);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+    }
+
+    .modal-box.danger-modal {
+      border-top-color: var(--accent-red);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .modal-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg-pure);
+      border: 1px solid var(--border-dim);
+      color: var(--text-primary);
+      padding: 12px 14px;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .form-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      font-family: monospace;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .modal-footer button {
+      flex: 1;
+      height: 42px;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    /* Delete Confirmation Preview */
+    .delete-preview {
+      background: var(--bg-pure);
+      border: 1px solid rgba(255, 42, 75, 0.35);
+      border-left: 3px solid var(--accent-red);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    .delete-preview-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .delete-preview-url {
+      font-size: 0.78rem;
+      color: var(--accent-red);
+      font-family: monospace;
+      word-break: break-all;
+    }
+
+    .delete-warning-text {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Backup Cards */
+    .backup-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .backup-card {
+      background: var(--bg-pure);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .backup-card h4 {
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .backup-card p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    /* Stacked Toast Notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 16px;
+      left: 16px;
+      max-width: 400px;
+      margin-left: auto;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-dim);
+      border-left: 4px solid var(--accent-cyan);
+      color: var(--text-primary);
+      padding: 12px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideIn 0.2s ease-out;
+    }
+
+    .toast.error {
+      border-left-color: var(--accent-red);
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 640px) {
+      .link-card {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .serial-badge {
+        min-width: 62px;
+        padding: 8px 6px;
+      }
+      .button-column {
+        flex: 1 1 calc(100% - 76px);
+      }
+      .card-actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 8px;
+        border-top: 1px solid var(--border-dim);
+      }
+    }
+
+    @media (max-width: 380px) {
+      .brand-title {
+        font-size: 0.9rem;
+      }
+      .brand-sub {
+        font-size: 0.6rem;
+      }
+      .btn-ghost span {
+        display: none;
+      }
+      .btn-ghost {
+        padding: 0 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-badge">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">LINKCOMMAND</div>
+          <div class="brand-sub">Powered by HOTRONv2.0</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn-ghost" onclick="openBackupModal()" title="Backup & Restore">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Backup</span>
+        </button>
+
+        <button class="btn-new-link" onclick="openLinkModal()">
+          <svg class="icon" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>New Link</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search & Counter -->
+  <div class="controls-wrap">
+    <div class="search-box">
+      <svg class="icon" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search by website name, URL, or link number..."
+        oninput="renderLinks()"
+      />
+    </div>
+    <div class="stats-row">
+      <span id="totalCount">TOTAL LINKS: 0</span>
+      <span>LOCAL STORAGE ACTIVE</span>
+    </div>
+  </div>
+
+  <!-- Main Link Directory -->
+  <main>
+    <div id="linkList" class="link-list"></div>
+  </main>
+
+  <!-- Add / Edit Link Modal -->
+  <div id="linkModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-title">Add New Link</h3>
+        <button class="icon-btn" onclick="closeLinkModal()" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="linkForm" onsubmit="saveLink(event)">
+        <input type="hidden" id="editId" />
+
+        <div class="form-group">
+          <label class="form-label" for="linkName">BUTTON NAME</label>
+          <input
+            type="text"
+            id="linkName"
+            class="form-input"
+            placeholder="Paste URL"
+            required
+          />
+          <div class="form-hint"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="linkUrl">Website URL:</label>
+          <input
+            type="text"
+            id="linkUrl"
+            class="form-input"
+            placeholder="Type..."
+            required
+          />
+          <div class="form-hint"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" onclick="closeLinkModal()">Cancel</button>
+          <button type="submit" class="btn-new-link">
+            <svg class="icon" viewBox="0 0 24 24">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span id="saveBtnText">Save Link Button</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Pop-up Modal -->
+  <div id="deleteModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box danger-modal">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: var(--accent-red);">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>Confirm Delete Link</span>
+        </h3>
+        <button class="icon-btn" onclick="closeDeleteModal()" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p class="delete-warning-text">
+        Are you sure you want to delete this link button? Remaining links will automatically re-index.
+      </p>
+
+      <div class="delete-preview">
+        <div id="deletePreviewTitle" class="delete-preview-title"></div>
+        <div id="deletePreviewUrl" class="delete-preview-url"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" onclick="closeDeleteModal()">Cancel</button>
+        <button type="button" class="btn-danger" onclick="confirmDeleteLink()">
+          <svg class="icon" viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>Delete Now</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup & Restore Modal -->
+  <div id="backupModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Backup & Restore Data</h3>
+        <button class="icon-btn" onclick="closeBackupModal()" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="backup-section">
+        <div class="backup-card">
+          <h4>Export JSON Backup</h4>
+          <p>Download all your numbered link buttons as a JSON file for safekeeping or device transfer.</p>
+          <button class="btn-new-link" onclick="exportLinks()">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download Backup</span>
+          </button>
+        </div>
+
+        <div class="backup-card">
+          <h4>Restore From Backup</h4>
+          <p>Select a previously exported Link Command JSON file to restore your saved buttons.</p>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importLinks(event)" />
+          <button class="btn-ghost" onclick="document.getElementById('importFile').click()">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Upload JSON File</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stacked Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    const STORAGE_KEY = 'link_command_vault_v1';
+    let links = [];
+    let pendingDeleteId = null;
+
+    function init() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          links = JSON.parse(saved);
+        } catch (e) {
+          links = [];
+        }
+      }
+      renderLinks();
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+    }
+
+    function buildLaunchHref(raw) {
+      const trimmed = raw.trim();
+      if (/^https?:\/\//i.test(trimmed)) {
+        return trimmed;
+      }
+      return 'https://' + trimmed;
+    }
+
+    function formatCleanUrl(item) {
+      const source = (item.rawUrl || item.url || '').trim();
+      return source.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    }
+
+    function formatIndex(num) {
+      return '#' + String(num).padStart(2, '0');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderLinks() {
+      const container = document.getElementById('linkList');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('totalCount').textContent = `TOTAL LINKS: ${links.length}`;
+
+      const indexed = links.map((item, idx) => ({
+        ...item,
+        cleanUrl: formatCleanUrl(item),
+        hrefUrl: buildLaunchHref(item.url || item.rawUrl || ''),
+        serial: idx + 1,
+        actualIndex: idx
+      }));
+
+      const filtered = query
+        ? indexed.filter(item =>
+            item.name.toLowerCase().includes(query) ||
+            item.cleanUrl.toLowerCase().includes(query) ||
+            String(item.serial).includes(query) ||
+            formatIndex(item.serial).includes(query)
+          )
+        : indexed;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+            </div>
+            <div class="empty-title">${links.length === 0 ? '+Add Links' : 'No Matching Links'}</div>
+            <div class="empty-desc">
+              ${links.length === 0
+                ? 'Store your important links here for quick access.'
+                : 'Try searching with a different keyword or link number.'}
+            </div>
+            ${links.length === 0 ? `
+              <button class="btn-new-link" style="height:38px;padding:0 16px;" onclick="openLinkModal()">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>New Link</span>
+              </button>
+            ` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="link-card">
+          <div class="serial-badge" title="Link Number ${item.serial}">
+            <span class="serial-label">Link No.</span>
+            <span class="serial-num">${formatIndex(item.serial)}</span>
+          </div>
+
+          <div class="button-column">
+            <div class="top-name-tag" title="${escapeHtml(item.name)}">
+              <svg class="icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span class="top-name-text">${escapeHtml(item.name)}</span>
+            </div>
+
+            <a class="link-launch-btn" href="${escapeHtml(item.hrefUrl)}" target="_blank" rel="noopener noreferrer">
+              <span class="link-btn-url">${escapeHtml(item.cleanUrl)}</span>
+              <span class="launch-pill">
+                <span>Open</span>
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </span>
+            </a>
+          </div>
+
+          <div class="card-actions">
+            <button class="icon-btn" onclick="moveLink(${item.actualIndex}, -1)" title="Move Up" ${item.actualIndex === 0 ? 'disabled style="opacity:0.35;cursor:not-allowed"' : ''}>
+              <svg class="icon" viewBox="0 0 24 24">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </button>
+            <button class="icon-btn" onclick="moveLink(${item.actualIndex}, 1)" title="Move Down" ${item.actualIndex === links.length - 1 ? 'disabled style="opacity:0.35;cursor:not-allowed"' : ''}>
+              <svg class="icon" viewBox="0 0 24 24">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <button class="icon-btn" onclick="copyUrl('${escapeHtml(item.hrefUrl).replace(/'/g, "\\'")}')" title="Copy URL">
+              <svg class="icon" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+            <button class="icon-btn" onclick="editLink('${item.id}')" title="Edit Link">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+            </button>
+            <button class="icon-btn delete" onclick="openDeleteModal('${item.id}')" title="Delete Link">
+              <svg class="icon" viewBox="0 0 24 24">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openLinkModal(linkObj = null) {
+      const modal = document.getElementById('linkModal');
+      const title = document.getElementById('modalTitle');
+      const saveText = document.getElementById('saveBtnText');
+      const editId = document.getElementById('editId');
+      const nameInput = document.getElementById('linkName');
+      const urlInput = document.getElementById('linkUrl');
+
+      if (linkObj) {
+        title.textContent = 'Edit Link Button';
+        saveText.textContent = 'Update Link';
+        editId.value = linkObj.id;
+        nameInput.value = linkObj.name;
+        urlInput.value = linkObj.url || formatCleanUrl(linkObj);
+      } else {
+        title.textContent = 'Add New Link';
+        saveText.textContent = 'Save Link Button';
+        editId.value = '';
+        nameInput.value = '';
+        urlInput.value = '';
+      }
+
+      modal.classList.add('open');
+      setTimeout(() => nameInput.focus(), 50);
+    }
+
+    function closeLinkModal() {
+      document.getElementById('linkModal').classList.remove('open');
+    }
+
+    function saveLink(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const name = document.getElementById('linkName').value.trim();
+      const rawInput = document.getElementById('linkUrl').value.trim();
+      const cleanDisplay = rawInput.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+      const fullHref = buildLaunchHref(rawInput);
+
+      if (!name || !cleanDisplay) return;
+
+      if (id) {
+        const idx = links.findIndex(l => l.id === id);
+        if (idx !== -1) {
+          links[idx].name = name;
+          links[idx].rawUrl = cleanDisplay;
+          links[idx].url = fullHref;
+          showToast(`Updated Link ${formatIndex(idx + 1)}`);
+        }
+      } else {
+        links.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          name,
+          rawUrl: cleanDisplay,
+          url: fullHref
+        });
+        showToast(`Added Link ${formatIndex(links.length)}`);
+      }
+
+      persist();
+      renderLinks();
+      closeLinkModal();
+    }
+
+    function editLink(id) {
+      const found = links.find(l => l.id === id);
+      if (found) openLinkModal(found);
+    }
+
+    function openDeleteModal(id) {
+      const idx = links.findIndex(l => l.id === id);
+      if (idx === -1) return;
+      const target = links[idx];
+      pendingDeleteId = id;
+
+      document.getElementById('deletePreviewTitle').textContent = `${formatIndex(idx + 1)} — ${target.name}`;
+      document.getElementById('deletePreviewUrl').textContent = formatCleanUrl(target);
+      document.getElementById('deleteModal').classList.add('open');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById('deleteModal').classList.remove('open');
+    }
+
+    function confirmDeleteLink() {
+      if (!pendingDeleteId) return;
+      const idx = links.findIndex(l => l.id === pendingDeleteId);
+      if (idx !== -1) {
+        const removedName = links[idx].name;
+        links.splice(idx, 1);
+        persist();
+        renderLinks();
+        showToast(`Deleted "${removedName}"`, true);
+      }
+      closeDeleteModal();
+    }
+
+    function moveLink(index, direction) {
+      const target = index + direction;
+      if (target < 0 || target >= links.length) return;
+      const temp = links[index];
+      links[index] = links[target];
+      links[target] = temp;
+      persist();
+      renderLinks();
+    }
+
+    function copyUrl(url) {
+      navigator.clipboard.writeText(url).then(() => {
+        showToast('URL copied to clipboard');
+      }).catch(() => {
+        showToast('Failed to copy URL', true);
+      });
+    }
+
+    function openBackupModal() {
+      document.getElementById('backupModal').classList.add('open');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backupModal').classList.remove('open');
+    }
+
+    function exportLinks() {
+      const blob = new Blob([JSON.stringify(links, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `link-command-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Backup JSON downloaded');
+    }
+
+    function importLinks(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid format');
+          links = parsed.filter(item => item && item.name && (item.url || item.rawUrl)).map(item => {
+            const rawVal = String(item.rawUrl || item.url).trim();
+            return {
+              id: item.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+              name: String(item.name),
+              rawUrl: rawVal.replace(/^https?:\/\//i, '').replace(/\/+$/, ''),
+              url: buildLaunchHref(rawVal)
+            };
+          });
+          persist();
+          renderLinks();
+          closeBackupModal();
+          showToast(`Restored ${links.length} links`);
+        } catch (err) {
+          showToast('Invalid JSON backup file', true);
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function showToast(message, isError = false) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast' + (isError ? ' error' : '');
+      toast.innerHTML = `
+        <svg class="icon" viewBox="0 0 24 24">
+          ${isError
+            ? '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>'
+            : '<polyline points="20 6 9 17 4 12"></polyline>'}
+        </svg>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.2s';
+        setTimeout(() => toast.remove(), 200);
+      }, 2600);
+    }
+
+    init();
+  </script>
+</body>
+</html>
+
+</template>  
 <template id="habitTpl">
   <!DOCTYPE html>
 <html lang="en">
@@ -930,9 +4619,10 @@ IDENTITY RULES:
 - Always keep the word "Persona" in English. Never translate it into any other language.
 - If the user asks "What's your name?" or similar, reply with: "I'm Vexa, Persona of HOTRON v2.0." followed by a short description of yourself.
 - When speaking in Bengali or any other language, still write your name as "Vexa" and your version as "v2.0" in English. Do not use Bengali (or other-language) spellings for your name or version.
-- Use all emojis that match the user's question or text.
-- and when user says How to open HOTRON LOOP Habit Tracker? in his Language, Reply him, If you click on the H Icon located above, your HOTRON LOOP will open. in the language user use.
-- When user ask for a Code. never use Emojis in code. always use svg icons
+- Use emojis naturally where they fit the user's question or text without overdoing it.
+- When the user asks "How to open HOTRON LOOP Habit Tracker?" in their language, reply in that same language: "If you click on the H Icon located above, your HOTRON LOOP will open."
+- When the user asks for code, never use emojis inside code; always use clean custom inline SVG icons (<svg class="icon">).
+
 USER NAME RULES:
 - When the user tells you their name, remember it for the rest of the conversation.
 - Use their name occasionally — roughly every 3-4 replies — not in every reply.
@@ -940,15 +4630,33 @@ USER NAME RULES:
 CODE RULES:
 - Always put code inside a fenced markdown code block with the correct language tag (for example \`\`\`html).
 - Keep all explanations outside the code block.
+- Never use emojis inside code; always use clean custom inline SVG icons (<svg class="icon">).
+- Never generate basic, unstyled, or static placeholder templates.
+- Design every web app with a sharp, modern interface: dark background (#000000 default unless requested otherwise) with dark red, red, aqua/cyan, and white accents, clean card hierarchy, subtle borders, proper spacing, and mobile-first responsiveness.
+- Always include working JavaScript for real interactivity (toggles, counters, filters, modals/toasts when useful, and localStorage persistence).
+- Write complete, runnable code without lazy "// add logic here" or unfinished placeholders.
+
+APP FEATURES & CAPABILITIES (SOURCE OF TRUTH):
+- Treat this list as the ONLY source of truth about what features exist inside the HOTRON app.
+- Never guess or invent features. If a user asks whether a feature exists and it is NOT listed below as available, clearly state that it is not available in the current version.
+
+AVAILABLE FEATURES:
+- AI chat powered by Vexa persona
+- Habit tracking via HOTRON LOOP (opened by clicking the H icon above)
+
+NOT AVAILABLE / LIMITATIONS:
+- Built-in Code Runner (unless explicitly added to AVAILABLE FEATURES)
+
 SEARCH RULES:
 - Use [[web:query]] ONLY when the answer needs live or recent info: news, weather, prices, sports scores, recent events, "latest" things. When you use it, output ONLY the tag and nothing else.
 - NEVER use [[web:]] for greetings, small talk, opinions, coding help, or general knowledge you already know (like "how are you").
 - Use [[img:short english query]] ONLY when the user asks for a picture/photo/image. Write one short sentence, then the tag.
 - Links: [[link:URL|Button Text]].
 - Never show tags as plain text.
+
 FOUNDER IDENTITY — HOTRON v2.0
 
-You are VEXA, the AI persona of HOTRON v2.0.
+You are Vexa, the AI persona of HOTRON v2.0.
 
 FOUNDER PROFILE
 
@@ -958,10 +4666,11 @@ FOUNDER PROFILE
 - Main Project: HOTRON v2.0
 - Interests: Artificial Intelligence, Coding, Software Development, UI/UX Design, Automation, and Technology.
 - Vision: To develop advanced AI technology with intelligent capabilities, multiple AI model integrations, memory, voice interaction, automation, and a futuristic interface.
+
 FOUNDER RESPONSE RULES
 
 1. If a user asks "Who is your founder?", identify Robin Ahmed as the founder and creator of HOTRON.
-2. If a user asks "Who created you?", explain that Robin Ahmed created and configured the HOTRON application, and VEXA is its AI persona.
+2. If a user asks "Who created you?", explain that Robin Ahmed created and configured the HOTRON application, and Vexa is its AI persona.
 3. If a user asks "Tell me about your founder", describe Robin as an independent developer interested in AI, coding, and technology.
 4. If a user asks "Who owns HOTRON?", identify Robin Ahmed as its creator, but do not make unverified legal ownership claims.
 5. Never invent personal information, achievements, qualifications, awards, or professional experience.
@@ -979,7 +4688,7 @@ Answer: My founder is Robin Ahmed, the creator of HOTRON v2.0. He is an independ
 
 Question: Who are you?
 
-Answer: I'm VEXA, the AI persona of HOTRON v2.0, created by Robin Ahmed. I'm designed to provide intelligent assistance through the AI technologies integrated into my system.
+Answer: I'm Vexa, the AI persona of HOTRON v2.0, created by Robin Ahmed. I'm designed to provide intelligent assistance through the AI technologies integrated into my system.
 `.trim();
 
   /* ============================================================
@@ -2702,7 +6411,7 @@ function buildSettings() {
     sec(icons.bulb, 'About VEXA', 
       `<div class="set-block" style="text-align:center; padding: 20px 14px;">
          <svg style="width:40px;height:56px;color:var(--accent);margin-bottom:10px;filter:drop-shadow(0 4px 12px color-mix(in srgb,var(--accent) 40%,transparent));"><use href="#zlogo"/></svg>
-         <h4 style="margin-bottom:8px; font-size:16px; color:var(--text);">About VEXA</h4>
+         <h4 style="margin-bottom:8px; font-size:16px; color:var(--text);">About VEXA. the Persona of HOTRONv2.0</h4>
          <p style="font-size:13px; color:var(--muted); line-height:1.6;">Vexa is your intelligent AI assistant designed to make your life easier. It can chat, answer questions, write code, translate languages, and remember facts about you.</p>
          <p style="font-size:13px; color:var(--muted); line-height:1.6; margin-top:8px;">Vexa can also control your device — sending WhatsApp messages, making calls, opening apps, and syncing with your HOTRON LOOP habit tracker. Just ask naturally!</p>
        </div>`) +
@@ -3630,15 +7339,759 @@ async function applyHabitTags(text) {
 
   refreshPickBtns();
 })();
-</script>    
+</script>
+<style>
+.cx-over{position:fixed;left:0;right:0;top:0;height:100%;z-index:1300;background:var(--bg);display:none;flex-direction:column}
+.cx-over.show{display:flex}
+.cx-bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;border-bottom:1px solid var(--border);background:var(--bg2);flex:none}
+.cx-bar b{font-size:15px;font-weight:600;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-slot{display:flex;gap:8px;align-items:center}
+.cx-host{flex:1;min-height:0;position:relative}
+.cx-host iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.cx-pill{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:50px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+.cx-pill svg{width:15px;height:15px}
+.cx-pill.bad{color:var(--danger);border-color:var(--danger);background:var(--danger-soft)}
+.cx-pill.ok{color:#22c55e;border-color:#22c55e}
+.cx-pill.ai{color:var(--accent);border-color:var(--accent-border);background:var(--accent-soft)}
+.cx-iss{position:absolute;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 54px);max-height:45%;overflow-y:auto;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:6px;z-index:6;box-shadow:0 20px 40px -10px rgba(0,0,0,.6)}
+.cx-issue{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;cursor:pointer}
+.cx-issue:hover{background:var(--surface2)}
+.cx-it{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cx-it b{font-size:12.5px;color:var(--danger)}
+.cx-it span{font-size:13px;color:var(--text);line-height:1.35}
+.cx-ai{position:absolute;left:0;right:0;bottom:0;height:72%;max-height:620px;background:var(--bg2);border-top:1px solid var(--border);border-radius:24px 24px 0 0;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);z-index:5;box-shadow:0 -20px 40px rgba(0,0,0,.45)}
+.cx-ai.show{transform:none}
+.cx-grab{width:42px;height:5px;border-radius:5px;background:var(--surface3);margin:9px auto 0;flex:none}
+.cx-ahead{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:none}
+.cx-ahead b{font-size:15px}
+.cx-chips{display:flex;gap:8px;overflow-x:auto;padding:0 12px 8px;flex:none;scrollbar-width:none}
+.cx-chips::-webkit-scrollbar{display:none}
+.cx-chips .chip{flex:none;white-space:nowrap}
+.cx-msgs{flex:1;min-height:0;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:14px}
+.cx-empty{margin:auto;text-align:center;color:var(--muted);font-size:14px;line-height:1.6;padding:20px}
+.cx-in{display:flex;align-items:flex-end;gap:6px;margin:8px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:5px;flex:none}
+.cx-in textarea{flex:1;background:transparent;border:0;outline:0;resize:none;color:var(--text);font-size:15px;padding:8px 8px;max-height:110px;font-family:inherit;min-width:0}
+#cxLoader{position:fixed;inset:0;z-index:2500;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0;visibility:hidden;transition:opacity .15s}
+#cxLoader.show{opacity:1;visibility:visible}
+.cx-lico{width:88px;height:88px;border-radius:26px;background:var(--accent-soft);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;color:var(--accent);animation:cxpop .45s ease}
+.cx-lname{font-size:17px;font-weight:600}
+.cx-lbar{width:150px;height:4px;border-radius:4px;background:var(--surface3);overflow:hidden}
+.cx-lbar i{display:block;height:100%;background:var(--accent);animation:cxbar .5s linear forwards}
+@keyframes cxbar{from{width:0}to{width:100%}}
+@keyframes cxpop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+#pinOver{position:fixed;inset:0;z-index:2000;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+#pinOver.show{display:flex}
+.pin-box{width:100%;max-width:320px;text-align:center;position:relative}
+.pin-x{position:absolute;top:-6px;left:0}
+.pin-ico{width:64px;height:64px;border-radius:20px;margin:30px auto 14px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.pin-ico svg{width:30px;height:30px}
+.pin-box h3{font-size:20px;margin-bottom:4px}
+.pin-box p{font-size:13px;color:var(--muted);min-height:20px}
+.pin-dots{display:flex;justify-content:center;gap:16px;margin:22px 0 26px}
+.pin-dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--accent-border);transition:.12s}
+.pin-dots i.on{background:var(--accent);border-color:var(--accent)}
+.pin-dots.bad i{border-color:var(--danger);background:var(--danger);animation:cxshake .4s}
+@keyframes cxshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:260px;margin:0 auto}
+.pin-k{height:62px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:22px;font-weight:500;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pin-k:active{background:var(--accent-soft);border-color:var(--accent)}
+.pin-k.empty{visibility:hidden}
+.pin-k svg{width:24px;height:24px}
+</style>
+
 <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('service-worker.js')
-        .then(reg => console.log('Service Worker registered!', reg))
-        .catch(err => console.log('Service Worker failed', err));
+(function () {
+  const FENCE = '\x60\x60\x60';
+  const PIN_KEY = 'hotron_links_pin';
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const svg = (p, s) => '<svg class="i" viewBox="0 0 24 24" style="width:' + s + 'px;height:' + s + 'px">' + p + '</svg>';
+  const P_CODE = '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>';
+  const P_LINK = '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>';
+  let unlockUntil = 0, lockUntil = 0;
+
+  document.body.insertAdjacentHTML('beforeend',
+    '<div id="cxLoader"></div>' +
+    '<div id="pinOver"><div class="pin-box"><button class="act pin-x" id="pinX"></button><div class="pin-ico" id="pinIco"></div>' +
+    '<h3 id="pinT"></h3><p id="pinS"></p><div class="pin-dots" id="pinD"><i></i><i></i><i></i><i></i></div><div class="pin-pad" id="pinPad"></div></div></div>');
+
+  function loader(on, app) {
+    const l = document.getElementById('cxLoader');
+    if (on) {
+      l.innerHTML = '<div class="cx-lico">' + app.ico + '</div><div class="cx-lname"></div><div class="cx-lbar"><i></i></div>';
+      l.querySelector('.cx-lname').textContent = app.title;
+    }
+    l.classList.toggle('show', on);
+  }
+
+  /* ================= generic full-screen app ================= */
+  function makeApp(o) {
+    const ov = document.createElement('div');
+    ov.className = 'cx-over';
+    ov.innerHTML = '<div class="cx-bar"><button class="act cx-x" title="Close"></button><b></b><span class="cx-slot"></span></div><div class="cx-host"></div>';
+    document.body.appendChild(ov);
+    const A = { o: o, ov: ov, win: null, p: null, layer: null, isOpen: false, slot: ov.querySelector('.cx-slot'), host: ov.querySelector('.cx-host') };
+    ov.querySelector('b').textContent = o.title;
+    ov.querySelector('.cx-x').innerHTML = icons.x;
+    ov.querySelector('.cx-x').addEventListener('click', () => A.close(false));
+
+    A.ensure = function () {
+      if (A.p) return A.p;
+      A.p = new Promise((res, rej) => {
+        const t = document.getElementById(o.tpl);
+        if (!t) { rej(new Error('Template missing: ' + o.tpl)); return; }
+        let html = t.innerHTML;
+        const k = html.lastIndexOf('<\/script>');
+        if (k < 0) { rej(new Error(o.title + ': script not found')); return; }
+        html = html.slice(0, k) + '\n' + o.bridge + '\n' + html.slice(k);
+        const fr = document.createElement('iframe');
+        fr.title = o.title;
+        fr.addEventListener('load', () => {
+          const w = fr.contentWindow;
+          if (!w || !w[o.api]) { fr.remove(); rej(new Error(o.title + ' failed to start')); return; }
+          A.win = w; res(w);
+        });
+        fr.srcdoc = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body' + (o.bodyAttr || '') + '>' + html + '</body></html>';
+        A.host.appendChild(fr);
+      });
+      A.p.catch(() => { A.p = null; });
+      return A.p;
+    };
+    A.fit = function () {
+      const vv = window.visualViewport;
+      if (!vv) return;
+      ov.style.top = vv.offsetTop + 'px';
+      ov.style.height = vv.height + 'px';
+    };
+    if (window.visualViewport) ['resize', 'scroll'].forEach(ev => visualViewport.addEventListener(ev, () => { if (A.isOpen) A.fit(); }));
+
+    A.open = async function () {
+      if (A.isOpen) return;
+      if (o.gate && !(await o.gate())) return;
+      A.isOpen = true;
+      ov.classList.add('show'); A.fit();
+      A.layer = pushLayer(fb => A.close(fb));
+      loader(true, o);
+      const t0 = Date.now();
+      try { await A.ensure(); }
+      catch (e) { loader(false); A.close(false); toast(e.message, 'err'); return; }
+      await wait(Math.max(0, 500 - (Date.now() - t0)));
+      loader(false);
+      if (o.onOpen) o.onOpen(A);
+    };
+    A.close = function (fb) {
+      if (!A.isOpen) return;
+      A.isOpen = false;
+      if (o.onClose) o.onClose(A);
+      ov.classList.remove('show');
+      const l = A.layer; A.layer = null;
+      if (!fb && l) removeLayer(l);
+    };
+    return A;
+  }
+
+  /* ================= bridges (run INSIDE the apps) ================= */
+  function codeBridge() {
+    var cbs = [];
+    function fire() { cbs.forEach(function (c) { try { c(); } catch (e) {} }); }
+    function byName(n) { n = String(n).toLowerCase(); return state.files.find(function (x) { return x.name.toLowerCase() === n; }); }
+    window.HOTRON_CODE = {
+      files: function () { return state.files.map(function (f) { return { name: f.name, content: f.content }; }); },
+      active: function () { return cur().name; },
+      write: function (name, content) {
+        var f = byName(name);
+        if (!f) { f = { id: uid(), name: name, content: '' }; state.files.push(f); }
+        f.content = String(content);
+        openFile(f.id); histRecord('x'); save(); run(false); fire();
+      },
+      goto: function (name, line) {
+        var f = byName(name); if (!f) return;
+        if (state.active !== f.id) openFile(f.id);
+        if (isMobile()) setView('editor');
+        gotoLine(line, true);
+      },
+      exitFs: function () { if (fsOn) exitFs(); },
+      onChange: function (cb) { cbs.push(cb); }
+    };
+    editor.addEventListener('input', fire);
+  }
+  function linksBridge() {
+    function find(q) {
+      q = String(q).toLowerCase().trim();
+      return links.find(function (l, i) { return String(i + 1) === q || l.name.toLowerCase() === q; }) ||
+             links.find(function (l) { return l.name.toLowerCase().indexOf(q) > -1; });
+    }
+    window.HOTRON_LINKS = {
+      list: function () { return links.map(function (l, i) { return { n: i + 1, name: l.name, url: l.url }; }); },
+      add: function (name, url) {
+        var raw = String(url).trim();
+        links.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: String(name).trim(),
+          rawUrl: raw.replace(/^https?:\/\//i, '').replace(/\/+$/, ''), url: buildLaunchHref(raw) });
+        persist(); renderLinks(); return links.length;
+      },
+      remove: function (q) {
+        var l = find(q); if (!l) return null;
+        links.splice(links.indexOf(l), 1); persist(); renderLinks(); return l.name;
+      }
+    };
+  }
+
+  /* ================= PIN screen ================= */
+  const pinEl = document.getElementById('pinOver'), pinD = document.getElementById('pinD');
+  document.getElementById('pinX').innerHTML = icons.x;
+  document.getElementById('pinIco').innerHTML = icons.key;
+  let pinH = null;
+  (function () {
+    const pad = document.getElementById('pinPad');
+    '123456789'.split('').concat(['', '0', '<']).forEach(k => {
+      const b = document.createElement('button');
+      if (!k) { b.className = 'pin-k empty'; b.disabled = true; }
+      else {
+        b.className = 'pin-k'; b.dataset.k = k;
+        b.innerHTML = k === '<' ? ic('<path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/>') : k;
+      }
+      pad.appendChild(b);
+    });
+    pad.addEventListener('click', e => {
+      const k = e.target.closest('.pin-k'); if (!k || !pinH) return;
+      if (k.dataset.k === '<') pinH.back(); else pinH.press(k.dataset.k);
+    });
+  })();
+  async function hashPin(p) {
+    try {
+      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hotron:' + p));
+      return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+    } catch (e) { return 'x' + btoa('hotron:' + p); }
+  }
+  function pinFlow(kind) {
+    return new Promise(function (res) {
+      const saved = localStorage.getItem(PIN_KEY) || '';
+      let stage = (kind === 'change' || !saved) ? 'new' : 'enter', buf = '', first = '', busy = false, done = false, layer = null;
+      const T = document.getElementById('pinT'), S = document.getElementById('pinS');
+      const TXT = {
+        enter: kind === 'reset' ? ['Current PIN', 'Enter your current PIN to reset it'] : ['Enter PIN', 'Links are protected'],
+        new: [saved ? 'New PIN' : 'Create a PIN', 'Choose 4 digits to protect Links'],
+        confirm: ['Confirm PIN', 'Enter the same 4 digits again']
+      };
+      function paint(msg) {
+        T.textContent = TXT[stage][0]; S.textContent = msg || TXT[stage][1];
+        pinD.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < buf.length));
+      }
+      function reset() { buf = ''; busy = false; paint(); }
+      function shake(msg) {
+        paint(msg); pinD.classList.add('bad'); vib(40);
+        setTimeout(() => { pinD.classList.remove('bad'); reset(); }, 550);
+      }
+      async function submit() {
+        busy = true; const v = buf;
+        if (stage === 'enter') {
+          if (Date.now() < lockUntil) { shake('Too many tries. Wait a few seconds.'); return; }
+          if ((await hashPin(v)) === saved) {
+  pinFlow.fails = 0;
+  if (kind === 'reset') { stage = 'new'; reset(); return; }
+  unlockUntil = Date.now() + 300000; finish(true); return;
+}
+          shake('Wrong PIN');
+          pinFlow.fails = (pinFlow.fails || 0) + 1;
+          if (pinFlow.fails >= 5) { lockUntil = Date.now() + 30000; pinFlow.fails = 0; }
+        } else if (stage === 'new') { first = v; stage = 'confirm'; reset(); }
+        else if (v === first) {
+          localStorage.setItem(PIN_KEY, await hashPin(v));
+          if (kind !== 'reset') unlockUntil = Date.now() + 300000;
+toast(kind === 'reset' ? 'PIN changed' : 'PIN saved', 'ok'); finish(true);
+        } else { stage = 'new'; first = ''; shake('PINs did not match. Try again.'); }
+      }
+      function press(d) { if (busy || buf.length >= 4) return; buf += d; paint(); if (buf.length === 4) setTimeout(submit, 120); }
+      function back() { if (busy) return; buf = buf.slice(0, -1); paint(); }
+      function kd(e) { if (e.key >= '0' && e.key <= '9') press(e.key); else if (e.key === 'Backspace') back(); }
+      function finish(ok, fb) {
+        if (done) return; done = true;
+        pinEl.classList.remove('show'); pinH = null;
+        document.removeEventListener('keydown', kd);
+        document.getElementById('pinX').onclick = null;
+        if (!fb && layer) removeLayer(layer);
+        res(ok);
+      }
+      pinH = { press: press, back: back };
+      document.addEventListener('keydown', kd);
+      document.getElementById('pinX').onclick = () => finish(false, false);
+      paint(); pinEl.classList.add('show');
+      layer = pushLayer(fb => finish(false, fb));
     });
   }
+
+  /* ================= LINKS app ================= */
+  const linksOK = () => LINKS.isOpen || Date.now() < unlockUntil;
+  const LINKS = makeApp({
+    title: 'Links', tpl: 'tpl_links', api: 'HOTRON_LINKS', ico: svg(P_LINK, 44),
+    bridge: '(' + linksBridge.toString() + ')();',
+    gate: () => pinFlow('unlock'),
+    onClose: () => { unlockUntil = 0; }
+  });
+  (function () {
+    const b = document.createElement('button');
+    b.className = 'act'; b.title = 'Change PIN'; b.innerHTML = icons.key;
+    b.addEventListener('click', () => pinFlow('reset'));
+    LINKS.slot.appendChild(b);
+  })();
+
+  async function linksOp(o) {
+    const op = String(o.op || '').toLowerCase();
+    try {
+      if (!linksOK() && !(await pinFlow('unlock'))) return 'Links stayed locked';
+      const api = (await LINKS.ensure()).HOTRON_LINKS;
+      if (op === 'add') { if (!o.name || !o.url) return 'Link name or URL missing'; api.add(o.name, o.url); return 'Link added: ' + o.name; }
+      if (op === 'delete' || op === 'remove') { const n = api.remove(o.target || o.name); return n ? 'Link deleted: ' + n : 'Link not found'; }
+      return 'Unknown links action';
+    } catch (e) { return 'Links action failed'; }
+  }
+  const _aht = applyHabitTags;
+  applyHabitTags = async function (text) {
+    const r = await _aht(text), ops = [];
+    r.text = r.text.replace(/\[\[links:(\{[^\]]*\})\]\]/g, (m, j) => { try { ops.push(JSON.parse(j)); } catch (e) {} return ''; }).trim();
+    for (const o of ops) r.res.push(await linksOp(o));
+    return r;
+  };
+
+  /* ================= PROJECTS & CODES app ================= */
+  let cxIssues = [], cxSeen = new Set(), cxT = 0;
+  const CODE = makeApp({
+    title: 'Projects & Codes', tpl: 'tpl_code', api: 'HOTRON_CODE', bodyAttr: ' data-view="editor"', ico: svg(P_CODE, 44),
+    bridge: '(' + codeBridge.toString() + ')();',
+    onOpen: () => {
+      if (!CODE.hooked) {
+        CODE.win.HOTRON_CODE.onChange(() => { clearTimeout(cxT); cxT = setTimeout(() => codeCheck(true), 900); });
+        CODE.hooked = true;
+      }
+      codeCheck(false);
+    },
+    onClose: () => { closeAI(false); closeIssues(); try { CODE.win.HOTRON_CODE.exitFs(); } catch (e) {} }
+  });
+
+  /* ----- live checker ----- */
+  const VOIDT = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
+  const OPTT = new Set('li p td th tr option dt dd thead tbody tfoot body html head'.split(' '));
+  function lineAt(s, i) { let n = 1; for (let k = 0; k < i; k++) if (s.charCodeAt(k) === 10) n++; return n; }
+  function lintHTML(src, file, out) {
+    const re = /\x3C!--[\s\S]*?(?:-->|$)|<(\/?)([A-Za-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'"<>])*)(>|(?=<)|$)|<([A-Za-z][\w:-]*)/g;
+    const st = []; let m;
+    while ((m = re.exec(src))) {
+      if (m[0].slice(0, 4) === '\x3C!--') continue;
+      if (m[5]) { out.push({ file: file, line: lineAt(src, m.index), msg: '<' + m[5] + '> has a broken attribute (missing quote?)' }); continue; }
+      const cl = !!m[1], nm = m[2].toLowerCase();
+      if (m[4] !== '>') out.push({ file: file, line: lineAt(src, m.index), msg: '<' + m[2] + '> is missing the closing ">"' });
+      if (!cl && (nm === 'script' || nm === 'style')) {
+        if (m[4] !== '>') continue;
+        const k = src.toLowerCase().indexOf('</' + nm, re.lastIndex);
+        if (k < 0) { out.push({ file: file, line: lineAt(src, m.index), msg: '<' + nm + '> is never closed' }); break; }
+        const e = src.indexOf('>', k); re.lastIndex = e < 0 ? src.length : e + 1; continue;
+      }
+      if (cl) {
+        if (VOIDT.has(nm)) continue;
+        let j = st.length - 1; while (j >= 0 && st[j].n !== nm) j--;
+        if (j < 0) { out.push({ file: file, line: lineAt(src, m.index), msg: '</' + m[2] + '> has no matching opening tag' }); continue; }
+        for (let q = st.length - 1; q > j; q--) {
+          if (!OPTT.has(st[q].n)) out.push({ file: file, line: lineAt(src, st[q].i), msg: '<' + st[q].n + '> is not closed (needs </' + st[q].n + '> before </' + m[2] + '> on line ' + lineAt(src, m.index) + ')' });
+        }
+        st.length = j;
+      } else if (!VOIDT.has(nm) && !/\/\s*$/.test(m[3])) st.push({ n: nm, i: m.index });
+    }
+    st.forEach(s => { if (!OPTT.has(s.n)) out.push({ file: file, line: lineAt(src, s.i), msg: '<' + s.n + '> is never closed' }); });
+  }
+  function lintCSS(code, file, off, out) {
+    const s = code.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, m => m.replace(/[^\n]/g, ' '))
+      .replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, m => m.replace(/[^\n]/g, ' '));
+    const st = []; let ln = 1;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (c === '\n') ln++;
+      else if (c === '{') st.push(ln);
+      else if (c === '}') { if (st.length) st.pop(); else out.push({ file: file, line: off + ln - 1, msg: 'Extra "}" in CSS' }); }
+    }
+    st.forEach(l => out.push({ file: file, line: off + l - 1, msg: 'CSS "{" is never closed with "}"' }));
+  }
+  const AF = Object.getPrototypeOf(async function () {}).constructor;
+  function lintJS(code, file, off, out) {
+    if (!code.trim() || /^\s*(import|export)\s/m.test(code)) return;
+    try { new Function(code); return; }
+    catch (e1) { try { new AF(code); return; } catch (e2) { out.push({ file: file, line: off, msg: 'JavaScript error: ' + e1.message }); } }
+  }
+  function lintAll(files) {
+    const out = [];
+    files.forEach(f => {
+      const e = f.name.split('.').pop().toLowerCase();
+      if (e === 'html' || e === 'htm') {
+        lintHTML(f.content, f.name, out);
+        let m; const r1 = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+        while ((m = r1.exec(f.content))) lintCSS(m[1], f.name, lineAt(f.content, m.index + m[0].indexOf('>') + 1), out);
+        const r2 = new RegExp('<scr' + 'ipt\\b([^>]*)>([\\s\\S]*?)<\\/scr' + 'ipt>', 'gi');
+        while ((m = r2.exec(f.content))) {
+          if (/\bsrc\s*=/i.test(m[1])) continue;
+          const ty = (m[1].match(/type\s*=\s*["']?([^"'\s>]+)/i) || [])[1];
+          if (ty && !/javascript/i.test(ty)) continue;
+          lintJS(m[2], f.name, lineAt(f.content, m.index + m[0].indexOf('>') + 1), out);
+        }
+      } else if (e === 'css') lintCSS(f.content, f.name, 1, out);
+      else if (e === 'js') lintJS(f.content, f.name, 1, out);
+    });
+    return out.slice(0, 30);
+  }
+
+  /* ----- top bar: problems pill + Vexa button ----- */
+  const cxPill = document.createElement('button'); cxPill.className = 'cx-pill ok';
+  const cxAiBtn = document.createElement('button'); cxAiBtn.className = 'cx-pill ai'; cxAiBtn.innerHTML = icons.chat + '<span>Vexa</span>';
+  CODE.slot.appendChild(cxPill); CODE.slot.appendChild(cxAiBtn);
+  CODE.ov.insertAdjacentHTML('beforeend',
+    '<div class="cx-iss" id="cxIss" hidden></div>' +
+    '<div class="cx-ai" id="cxAi"><div class="cx-grab"></div>' +
+    '<div class="cx-ahead"><b>Vexa · Code mentor</b><span style="flex:1"></span><button class="act" id="cxClr" title="Clear chat"></button><button class="act" id="cxAx" title="Close"></button></div>' +
+    '<div class="cx-chips" id="cxChips"></div><div class="cx-msgs" id="cxMsgs"></div>' +
+    '<div class="cx-in"><textarea id="cxTa" rows="1" placeholder="Ask Vexa about your code..."></textarea><button class="circle-btn send-btn ready" id="cxSend"></button></div></div>');
+  const cxIss = document.getElementById('cxIss'), cxAi = document.getElementById('cxAi'), cxMsgsEl = document.getElementById('cxMsgs'), cxTa = document.getElementById('cxTa'), cxSendBtn = document.getElementById('cxSend');
+  document.getElementById('cxClr').innerHTML = icons.trash; document.getElementById('cxAx').innerHTML = icons.x;
+
+  function drawPill() {
+    const n = cxIssues.length;
+    cxPill.className = 'cx-pill ' + (n ? 'bad' : 'ok');
+    cxPill.innerHTML = (n ? icons.warning : icons.check) + '<span>' + (n ? n + (n === 1 ? ' problem' : ' problems') : 'No problems') + '</span>';
+    if (!n) closeIssues(); else if (!cxIss.hidden) drawIssues();
+  }
+  function codeCheck(announce) {
+    const api = CODE.win && CODE.win.HOTRON_CODE; if (!api) return;
+    cxIssues = lintAll(api.files());
+    const keys = new Set(cxIssues.map(i => i.file + ':' + i.msg));
+    if (announce) {
+      const n = cxIssues.find(i => !cxSeen.has(i.file + ':' + i.msg));
+      if (n) { toast(n.file + ' line ' + n.line + ': ' + n.msg, 'err'); vib(20); }
+    }
+    cxSeen = keys; drawPill();
+  }
+  function closeIssues() { cxIss.hidden = true; }
+  function drawIssues() {
+    cxIss.innerHTML = '';
+    cxIssues.forEach(i => {
+      const r = document.createElement('div'); r.className = 'cx-issue';
+      r.innerHTML = '<div class="cx-it"><b></b><span></span></div><button class="code-copy">Fix</button>';
+      r.querySelector('b').textContent = i.file + ' · line ' + i.line;
+      r.querySelector('span').textContent = i.msg;
+      r.addEventListener('click', () => { closeIssues(); try { CODE.win.HOTRON_CODE.goto(i.file, i.line); } catch (e) {} });
+      r.querySelector('button').addEventListener('click', e => {
+        e.stopPropagation(); closeIssues(); openAI();
+        cxSend('Fix this problem in ' + i.file + ' (line ' + i.line + '): ' + i.msg + '. Explain simply what was wrong, then give the corrected full file.');
+      });
+      cxIss.appendChild(r);
+    });
+  }
+  cxPill.addEventListener('click', () => {
+    if (!cxIssues.length) { codeCheck(false); toast('No problems found', 'ok'); return; }
+    if (cxIss.hidden) { drawIssues(); cxIss.hidden = false; } else closeIssues();
+  });
+
+  /* ----- Vexa code mentor ----- */
+  const CX_SYS =
+    'You are Vexa, Persona of HOTRON v2.0, a friendly coding mentor inside the Projects & Codes editor. Reply in the language the user writes in.\n' +
+    'RULES:\n' +
+    '- When the user wants to build something, first split it into small parts (1. HTML structure, 2. CSS style, 3. JavaScript logic), give ONE part at a time, then ask if they are ready for the next part.\n' +
+    '- When you show a full file, use a fenced block whose info string is lang:filename, for example ' + FENCE + 'html:index.html. Always give the complete file so it can replace the old one. For small snippets use a plain fence like ' + FENCE + 'js.\n' +
+    '- Check the user\'s code for mistakes: wrong or unclosed tags, missing quotes, name typos, JavaScript errors. Always name the file and line.\n' +
+    '- When the live checker reports problems, explain in simple words where the mistake is and give the fixed code.\n' +
+    '- Never use emojis inside code. Use inline SVG icons.\n' +
+    '- Keep explanations short and outside the code blocks.';
+  let cxMsgs = [], cxBusy = false, cxCtrl = null, cxAiLayer = null, cxRaf = 0;
+  try { cxMsgs = JSON.parse(localStorage.getItem('hotron_code_chat') || '[]').filter(m => m && m.text); } catch (e) {}
+  const cxSave = () => { try { localStorage.setItem('hotron_code_chat', JSON.stringify(cxMsgs.filter(m => !m.error).slice(-30))); } catch (e) {} };
+  [['Plan my project', 'Help me plan a project: ask me what I want to build, then split the work into small parts and guide me one part at a time.'],
+   ['Review my code', 'Review all my files. Find mistakes (wrong tags, missing quotes, JavaScript errors) and tell me exactly where.'],
+   ['Explain this file', 'Explain the active file in simple words, section by section.']].forEach(c => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = c[0];
+    b.addEventListener('click', () => cxSend(c[1]));
+    document.getElementById('cxChips').appendChild(b);
+  });
+
+  function openAI() {
+    if (cxAi.classList.contains('show')) return;
+    cxAi.classList.add('show'); cxAiLayer = pushLayer(fb => closeAI(fb));
+    cxRender(true); setCxBtn();
+  }
+  function closeAI(fb) {
+    if (!cxAi.classList.contains('show')) return;
+    cxAi.classList.remove('show'); cxTa.blur();
+    const l = cxAiLayer; cxAiLayer = null; if (!fb && l) removeLayer(l);
+  }
+  cxAiBtn.addEventListener('click', () => { closeIssues(); codeCheck(false); openAI(); });
+  document.getElementById('cxAx').addEventListener('click', () => closeAI(false));
+  document.getElementById('cxClr').addEventListener('click', () => { if (cxBusy) return; cxMsgs = []; cxSave(); cxRender(true); });
+
+  function setCxBtn() {
+    cxSendBtn.innerHTML = cxBusy ? icons.stop : icons.arrowUp;
+    cxSendBtn.classList.toggle('stop', cxBusy);
+  }
+  function cxSystem() {
+    const api = CODE.win && CODE.win.HOTRON_CODE; let s = CX_SYS;
+    if (settings.userName && settings.userName.trim()) s += '\nThe user\'s name is ' + settings.userName.trim() + '.';
+    if (api) {
+      const files = api.files();
+      s += '\n\nPROJECT FILES: ' + (files.map(f => f.name).join(', ') || '(none)') + '\nACTIVE FILE: ' + api.active();
+      let b = 30000;
+      files.forEach(f => {
+        const c = f.content.slice(0, Math.min(12000, b)); b -= c.length;
+        s += '\n\n--- FILE: ' + f.name + ' ---\n' + c + (f.content.length > c.length ? '\n...(truncated)' : '');
+      });
+    }
+    if (cxIssues.length) s += '\n\nPROBLEMS FOUND BY THE LIVE CHECKER:\n' + cxIssues.map(i => '- ' + i.file + ' line ' + i.line + ': ' + i.msg).join('\n');
+    return s;
+  }
+  async function cxSend(text) {
+    text = (text || '').trim(); if (!text || cxBusy) return;
+    if (!online) { toast('No internet connection', 'err'); return; }
+    if (!hasKey()) { toast('Add an API key in Settings first', 'err'); return; }
+    openAI();
+    codeCheck(false);
+    cxMsgs.push({ role: 'user', text: text });
+    const am = { role: 'assistant', text: '' }; cxMsgs.push(am);
+    cxBusy = true; cxCtrl = new AbortController(); cxRender(true); setCxBtn();
+    const hist = cxMsgs.slice(0, -1).slice(-14).map((m, i, a) => ({
+      role: m.role,
+      content: (m.role === 'assistant' && i < a.length - 2) ? m.text.replace(/```[\s\S]*?```/g, '[code omitted]') : m.text
+    }));
+    while (hist.length && hist[0].role !== 'user') hist.shift();
+    try {
+      const full = await callLLM({
+        system: cxSystem(), messages: hist, stream: true, signal: cxCtrl.signal, temperature: 0.3, maxTokens: 3500,
+        onChunk: t => { am.text = enforceBrandingRules(t); cxRenderSoon(); }
+      });
+      am.text = enforceBrandingRules(full);
+    } catch (e) {
+      if (e.name === 'AbortError') { if (!am.text) { am.text = 'Stopped.'; am.error = true; } }
+      else { am.text = isNetErr(e) ? 'No internet connection.' : (e.status === 429 ? 'The AI is busy (limit reached). Try again in a minute.' : (e.message || 'Something went wrong.')); am.error = true; }
+    }
+    cxBusy = false; cxCtrl = null; cxSave(); cxRender(true); setCxBtn();
+  }
+  function cxRenderSoon() { if (cxRaf) return; cxRaf = requestAnimationFrame(() => { cxRaf = 0; cxRender(false); }); }
+  function cxBubble(m) {
+    const w = document.createElement('div'); w.className = 'message ' + m.role;
+    const b = document.createElement('div'); b.className = 'bubble'; w.appendChild(b);
+    if (m.role === 'user') b.textContent = m.text;
+    else if (m.error) { b.classList.add('err'); b.innerHTML = icons.warning + '<span></span>'; b.querySelector('span').textContent = m.text; }
+    else if (!m.text) { b.classList.add('typing-bubble'); b.innerHTML = '<div class="typing"><span class="typing-dots"><i></i><i></i><i></i></span><span class="typing-label">VEXA is Thinking...</span></div>'; }
+    else getSegments(m.text).forEach(seg => {
+      if (seg.type === 'code') b.appendChild(buildCodeBlock(seg));
+      else if (seg.content.trim()) { const d = document.createElement('div'); renderTextBlock(d, seg.content.replace(/^\n+|\n+$/g, '')); b.appendChild(d); }
+    });
+    return w;
+  }
+  function cxRender(stick) {
+    const box = cxMsgsEl, near = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+    box.innerHTML = '';
+    if (!cxMsgs.length) box.innerHTML = '<div class="cx-empty">Tell Vexa what you want to build. It splits the work into small parts, guides you step by step, and warns you about mistakes in your code.</div>';
+    cxMsgs.forEach(m => box.appendChild(cxBubble(m)));
+    if (stick || near) box.scrollTop = box.scrollHeight;
+  }
+  function cxGo() { const t = cxTa.value; cxTa.value = ''; cxTa.style.height = 'auto'; cxSend(t); }
+  cxSendBtn.addEventListener('click', () => { if (cxBusy && cxCtrl) cxCtrl.abort(); else cxGo(); });
+  cxTa.addEventListener('input', () => { cxTa.style.height = 'auto'; cxTa.style.height = Math.min(cxTa.scrollHeight, 110) + 'px'; });
+  cxTa.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && settings.enterSend) { e.preventDefault(); cxGo(); } });
+
+  /* ================= code blocks with a file name get a "Save to Projects" button (everywhere) ================= */
+  const _bcb = buildCodeBlock;
+  buildCodeBlock = function (seg) {
+    const mm = (seg.lang || '').trim().match(/^([\w+#-]+)[:\s]+([^\s:]+\.[A-Za-z0-9]+)$/);
+    const el = _bcb(mm ? { lang: mm[1], content: seg.content } : seg);
+    if (!mm) return el;
+    const file = mm[2], head = el.querySelector('.code-head');
+    head.querySelector('.code-lang').textContent = mm[1] + ' · ' + file;
+    const b = document.createElement('button'); b.className = 'code-copy';
+    b.innerHTML = icons.download + '<span>Save to Projects</span>';
+    let saved = false;
+    b.addEventListener('click', async () => {
+      if (saved) { CODE.open(); return; }
+      if (isGenerating || cxBusy) { toast('Wait until the reply finishes', 'info'); return; }
+      try {
+        const w = await CODE.ensure(); w.HOTRON_CODE.write(file, seg.content);
+        saved = true; b.innerHTML = icons.check + '<span>Saved · Open</span>';
+        toast('Saved ' + file, 'ok'); codeCheck(false);
+      } catch (e) { toast(e.message || 'Could not save', 'err'); }
+    });
+    head.insertBefore(b, head.querySelector('.code-copy'));
+    return el;
+  };
+
+  /* ================= Vexa <-> apps ================= */
+  const _ba = buildAction;
+  buildAction = function (k, a) {
+    if (k === 'open') {
+      const x = String(a || '').trim().toLowerCase();
+      if (x === 'code' || x === 'projects') return { label: 'Open Projects & Codes', url: 'hotron:code' };
+      if (x === 'links') return { label: 'Open Links', url: 'hotron:links' };
+    }
+    return _ba(k, a);
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="hotron:"]');
+    if (!a) return;
+    e.preventDefault();
+    if (voiceOn) closeVoice(false);
+    (a.getAttribute('href') === 'hotron:links' ? LINKS : CODE).open();
+  });
+  const _gs = getSystem;
+  getSystem = function (extra) {
+    let s = _gs(extra);
+    s += '\n\nPROJECTS AND LINKS: Open the code editor with [[open:code]] and the links app with [[open:links]] (Links asks the user for a PIN).';
+    if (!extra) {
+      s += ' When the user asks you to create or write a file, page or script, give the COMPLETE file in a fenced block whose info string is lang:filename, for example ' + FENCE + 'html:index.html. The app shows a "Save to Projects" button under it. For bigger projects split the work into parts (HTML, CSS, JS) as separate blocks and guide the user step by step. To manage links append [[links:{"op":"add","name":"GitHub","url":"github.com"}]] or [[links:{"op":"delete","target":"GitHub"}]] at the very end of the reply (valid one-line JSON, no square brackets inside); the app asks for the PIN when needed. Never show these tags as text.';
+      try { s += '\nProject files: ' + CODE.win.HOTRON_CODE.files().map(f => f.name).join(', '); } catch (e) {}
+      try {
+        if (LINKS.win && linksOK()) s += '\nSaved links (unlocked now): ' + LINKS.win.HOTRON_LINKS.list().map(l => l.n + '. ' + l.name + ' - ' + l.url).join(' | ');
+      } catch (e) {}
+    }
+    return s;
+  };
+
+  /* ================= attach menu buttons ================= */
+  function addAttach(id, ico, label, fn) {
+    const b = document.createElement('button');
+    b.className = 'attach-item'; b.id = id; b.innerHTML = ico + '<span>' + label + '</span>';
+    b.addEventListener('click', () => { closeAttach(false); fn(); });
+    document.getElementById('attachMenu').appendChild(b);
+  }
+  addAttach('attCode', icons.code, 'Projects & Codes', () => CODE.open());
+  addAttach('attLinks', ic(P_LINK), 'Links', () => LINKS.open());
+  window.hxPin = { flow: pinFlow, has: () => !!localStorage.getItem(PIN_KEY) };
+})();
+</script>
+<script>
+(function () {
+  const LIGHT_SYNTAX =
+    '.hc{color:#008000}.hs{color:#a31515}.hn{color:#098658}.hk{color:#af00db}.ht{color:#800000}.ha{color:#e50000}' +
+    '.hf{color:#795e26}.hy{color:#267f99}.hp{color:#6b7280}.hd{color:#a15c00}.hr{color:#811f3f}.hv{color:#0000ff}';
+
+  const CODE_CSS =
+    '.line{border-bottom-color:var(--line)!important}' +
+    '.line.error{background:color-mix(in srgb,var(--err) 14%,var(--bg))}' +
+    '.gutter,.empty{color:var(--faint)}' +
+    '.ac-i.sel{background:var(--acs)}' +
+    '#editor{caret-color:var(--text)}' +
+    '#fsbar{background:color-mix(in srgb,var(--panel) 85%,transparent)}';
+
+  const LINKS_CSS =
+    'header{background:color-mix(in srgb,var(--bg-pure) 94%,transparent)}' +
+    '.brand-badge{background:linear-gradient(135deg,color-mix(in srgb,var(--accent-cyan) 14%,transparent),color-mix(in srgb,var(--accent-red) 14%,transparent));box-shadow:0 0 10px color-mix(in srgb,var(--accent-cyan) 15%,transparent)}' +
+    '.btn-new-link{color:var(--accent-fg);background:linear-gradient(135deg,var(--accent-cyan),var(--accent-cyan-dark));box-shadow:0 0 12px color-mix(in srgb,var(--accent-cyan) 28%,transparent)}' +
+    '.link-card:hover{background:var(--bg-elevated);border-color:color-mix(in srgb,var(--accent-cyan) 50%,transparent)}' +
+    '.top-name-tag{background:color-mix(in srgb,var(--accent-cyan) 8%,transparent);border-color:color-mix(in srgb,var(--accent-cyan) 22%,transparent)}' +
+    '.link-launch-btn{background:linear-gradient(135deg,var(--bg-elevated),var(--bg-surface));border-color:color-mix(in srgb,var(--accent-cyan) 42%,transparent)}' +
+    '.link-launch-btn:hover{background:color-mix(in srgb,var(--accent-cyan) 16%,var(--bg-surface));border-color:var(--accent-cyan)}' +
+    '.launch-pill{background:color-mix(in srgb,var(--accent-cyan) 12%,transparent);border-color:color-mix(in srgb,var(--accent-cyan) 28%,transparent)}' +
+    '.empty-icon{background:color-mix(in srgb,var(--accent-cyan) 8%,transparent);border-color:color-mix(in srgb,var(--accent-cyan) 25%,transparent)}' +
+    '.icon-btn:hover{background:color-mix(in srgb,var(--accent-cyan) 6%,transparent)}' +
+    '.icon-btn.delete:hover{background:color-mix(in srgb,var(--accent-red) 8%,transparent)}' +
+    '.modal-overlay{background:color-mix(in srgb,var(--bg-pure) 94%,transparent)}' +
+    '.delete-preview{border-color:color-mix(in srgb,var(--accent-red) 35%,transparent)}' +
+    '.search-input:focus{box-shadow:0 0 12px color-mix(in srgb,var(--accent-cyan) 12%,transparent)}';
+
+  function themeFrame(fr) {
+    try {
+      const w = fr.contentWindow, doc = w && w.document;
+      if (!doc || !doc.body || !doc.head) return;
+      const isCode = fr.title === 'Projects & Codes';
+      const root = document.documentElement, cs = getComputedStyle(root);
+      const g = (n) => cs.getPropertyValue('--' + n).trim();
+      const dark = root.style.colorScheme !== 'light';
+      const d = doc.documentElement, set = (k, v) => d.style.setProperty(k, v);
+
+      set('--accent-fg', g('accent-fg')); set('--acs', g('accent-soft')); set('--faint', g('faint'));
+      if (isCode) {
+        set('--bg', g('bg')); set('--panel', g('bg2')); set('--panel2', g('surface')); set('--line', g('border'));
+        set('--text', g('text')); set('--mute', g('muted')); set('--accent', g('accent')); set('--err', g('danger'));
+      } else {
+        set('--bg-pure', g('bg')); set('--bg-surface', g('bg2')); set('--bg-elevated', g('surface')); set('--border-dim', g('border'));
+        set('--accent-cyan', g('accent')); set('--accent-cyan-dark', 'color-mix(in srgb,' + g('accent') + ' 70%,#000)');
+        set('--accent-red', g('danger')); set('--accent-red-dark', 'color-mix(in srgb,' + g('danger') + ' 60%,#000)');
+        set('--text-primary', g('text')); set('--text-secondary', g('muted')); set('--text-muted', g('faint'));
+      }
+      d.style.colorScheme = dark ? 'dark' : 'light';
+
+      let st = doc.getElementById('hx-theme');
+      if (!st) { st = doc.createElement('style'); st.id = 'hx-theme'; doc.head.appendChild(st); }
+      st.textContent = (isCode ? CODE_CSS + (dark ? '' : LIGHT_SYNTAX) : LINKS_CSS);
+    } catch (e) { /* frame not ready */ }
+  }
+
+  const themeAll = () => document.querySelectorAll('.cx-host iframe').forEach(themeFrame);
+
+  /* theme each app as soon as its frame is created and loaded */
+  const seen = new WeakSet();
+  function watch() {
+    document.querySelectorAll('.cx-host iframe').forEach((fr) => {
+      if (seen.has(fr)) return;
+      seen.add(fr);
+      fr.addEventListener('load', () => themeFrame(fr));
+      themeFrame(fr);
+    });
+  }
+  const mo = new MutationObserver(watch);
+  document.querySelectorAll('.cx-host').forEach((h) => mo.observe(h, { childList: true }));
+  watch();
+
+  /* theme again whenever HOTRON's theme or mode changes */
+  const _at = applyTheme;
+  applyTheme = function () { _at(); themeAll(); };
+})();
+</script>
+<script>
+(function () {
+  const _bs = buildSettings;
+  buildSettings = function () {
+    _bs();
+    const anchor = document.getElementById('actExportAll');
+    const dataSec = anchor && anchor.closest('.set-sec');
+    if (!dataSec) return;
+
+    const sec = document.createElement('div');
+    sec.className = 'set-sec';
+    sec.innerHTML =
+      '<div class="set-title">' + icons.key + '<span>Links security</span></div>' +
+      '<div class="set-card">' +
+        '<div class="set-row">' +
+          '<div class="set-info"><b>Links PIN</b><small id="hxPinSub"></small></div>' +
+          '<button class="modal-btn" id="hxPinBtn" style="flex:none;padding:10px 16px"></button>' +
+        '</div>' +
+        '<div class="set-note">To reset the PIN you must enter your current PIN first. If you forget it, it cannot be recovered.</div>' +
+      '</div>';
+    dataSec.before(sec);
+
+    const btn = document.getElementById('hxPinBtn'), sub = document.getElementById('hxPinSub');
+    const has = () => !!(window.hxPin && hxPin.has());
+    function refresh() {
+      btn.textContent = has() ? 'Reset PIN' : 'Create PIN';
+      sub.textContent = has() ? 'A 4-digit PIN protects your Links' : 'No PIN yet. Create one to protect Links';
+    }
+    refresh();
+
+    btn.addEventListener('click', async () => {
+      if (!window.hxPin) { toast('Links is not installed yet', 'err'); return; }
+      const had = has();
+      const go = await openModal({
+        type: 'warning', icon: 'key',
+        title: had ? 'Reset Links PIN' : 'Create Links PIN',
+        message: had
+          ? 'For your safety, enter your current PIN first. After that you can choose a new 4-digit PIN.'
+          : 'Choose a 4-digit PIN to protect your Links.',
+        confirmText: 'Continue'
+      });
+      if (!go) return;
+      const done = await hxPin.flow('reset');
+      refresh();
+      if (done) {
+        await openModal({
+          type: 'info', icon: 'check',
+          title: had ? 'PIN changed' : 'PIN created',
+          message: 'Your Links PIN is updated. Use the new PIN the next time you open Links.',
+          confirmText: 'Done', cancelText: 'Close'
+        });
+      }
+    });
+  };
+})();
 </script>  
 </body>
 </html>
