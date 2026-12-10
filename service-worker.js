@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hotron-v2-cache';
+const CACHE_NAME = 'hotron-v3-cache';
 const ASSETS = [
   './',
   './index.html',
