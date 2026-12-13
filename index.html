@@ -457,6 +457,11 @@
 .tag-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
 .tag-btn svg{color:var(--accent)}  
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
 </head>
 <body>
 
@@ -8092,6 +8097,17 @@ toast(kind === 'reset' ? 'PIN changed' : 'PIN saved', 'ok'); finish(true);
     });
   };
 })();
-</script>  
+</script> 
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .then(reg => console.log('Service Worker registered!', reg))
+          .catch(err => console.log('Service Worker failed', err));
+      });
+    }
+  </script>
+</body>
+</html>  
 </body>
 </html>
